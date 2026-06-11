@@ -1,0 +1,11 @@
+Data Type,Keywords,Best Chart Type,Secondary Options,Color Guidance,Accessibility Notes,Library Recommendation,Interactive Level
+Time Series,"time,series,trend,date,temporal",Line Chart,Area Chart,Sequential blue gradient,Provide data table alternative,Recharts / Chart.js,High - tooltips, zoom
+Comparison,"compare,comparison,versus,difference",Bar Chart,Grouped Bar,Contrasting colors,Use patterns + colors,Chart.js / D3,Medium - tooltips
+Part-to-Whole,"part,whole,percentage,composition,distribution",Pie Chart,Donut Chart,Category colors,Avoid for > 5 categories,Chart.js,Low - labels
+Distribution,"distribution,spread,range,quartile,statistics",Box Plot,Histogram,Sequential palette,Provide mean/median labels,D3 / Plotly,Medium - details
+Correlation,"correlation,relationship,scatter,cluster",Scatter Plot,Bubble Chart,Sequential + Size,Add trend line equation,D3 / Plotly,High - brush, select
+Geographic,"map,geo,location,region,country",Choropleth Map,Point Map,Sequential diverging,Provide data table,Mapbox / Leaflet,High - zoom, hover
+Hierarchical,"hierarchy,tree,nested,parent,child",Treemap,Sunburst,Category colors,Limit depth levels,D3 / Highcharts,Medium - drill down
+Flow/Process,"flow,process,sankey,funnel,conversion",Sankey Diagram,Funnel Chart,Category colors,Show conversion rates,D3 / Highcharts,Medium - hover details
+Real-time,"realtime,live,streaming,update,monitor",Line Chart,Area Chart,High contrast colors,Auto-refresh indicator,Chart.js / ECharts,High - auto update
+Multi-variable,"multivar,multiple,dimension,factors",Radar Chart,Parallel Coordinates,Distinct colors,Limit to 6 variables,Plotly / D3,Medium - highlight

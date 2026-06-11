@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Manage — Hi-Fi Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Primary */
+            --color-primary: #1890FF;
+            --color-primary-hover: #40A9FF;
+            --color-primary-active: #096DD9;
+            --color-primary-light: #E6F7FF;
+            --color-primary-bg: #F0F5FF;
+            /* Secondary */
+            --color-secondary: #FA8C16;
+            --color-secondary-hover: #FFA940;
+            --color-secondary-light: #FFF7E6;
+            /* Neutral (avoid pure black) */
+            --color-text-primary: #262626;
+            --color-text-secondary: #595959;
+            --color-text-tertiary: #8C8C8C;
+            --color-text-disabled: #BFBFBF;
+            --color-border: #D9D9D9;
+            --color-divider: #E8E8E8;
+            --color-background: #F5F5F5;
+            --color-card: #FFFFFF;
+            /* Functional */
+            --color-success: #52C41A;
+            --color-success-bg: #F6FFED;
+            --color-warning: #FAAD14;
+            --color-warning-bg: #FFFBE6;
+            --color-error: #FF4D4F;
+            --color-error-bg: #FFF2F0;
+            --color-info: #1890FF;
+            /* Business */
+            --color-income: #52C41A;
+            --color-expense: #FF4D4F;
+            --color-loan: #1890FF;
+            --color-repay: #52C41A;
+            --color-pink-bg: #FFF0F6;
+            /* Radius */
+            --radius-sm: 4px;
+            --radius-base: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+            /* Shadow */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-base: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        body {
+            font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #FAFAFA;
+            color: var(--color-text-primary);
+            margin: 0;
+            padding: 0;
+        }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        /* Custom scrollbar inside screens */
+        .screen-scroll::-webkit-scrollbar { width: 0; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        /* ============================================================
+         * ANDROID DEVICE FRAME
+         * ============================================================ */
+        const AndroidFrame = ({ children, time = '9:41', battery = 85, dark = false, width = 360, height = 760 }) => {
+            const textColor = dark ? '#fff' : '#262626';
+            return (
+                <div style={{
+                    display: 'inline-block',
+                    padding: 8,
+                    background: '#1a1a1a',
+                    borderRadius: 36,
+                    boxShadow: '0 0 0 2px #2a2a2a, 0 12px 32px rgba(0,0,0,0.18)',
+                    position: 'relative',
+                }}>
+                    <div style={{
+                        position: 'relative',
+                        width, height,
+                        borderRadius: 28,
+                        overflow: 'hidden',
+                        background: dark ? '#000' : '#fff',
+                    }}>
+                        {/* Status bar */}
+                        <div style={{
+                            position: 'absolute', top: 0, left: 0, right: 0, height: 28,
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                            padding: '0 18px', fontSize: 12, fontWeight: 600,
+                            color: textColor, zIndex: 20, pointerEvents: 'none',
+                        }}>
+                            <span>{time}</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <svg width="12" height="9" viewBox="0 0 14 10" fill="currentColor">
+                                    <rect x="0" y="6" width="2" height="4" rx="0.5" />
+                                    <rect x="4" y="4" width="2" height="6" rx="0.5" />
+                                    <rect x="8" y="2" width="2" height="8" rx="0.5" />
+                                    <rect x="12" y="0" width="2" height="10" rx="0.5" />
+                                </svg>
+                                <svg width="12" height="9" viewBox="0 0 14 10" fill="none">
+                                    <path d="M7 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+                                    <path d="M3 6a5 5 0 018 0" stroke="currentColor" strokeWidth="1.2" />
+                                    <path d="M0.5 3.5a11 11 0 0113 0" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+                                </svg>
+                                <div style={{
+                                    width: 20, height: 9, border: '1.2px solid currentColor', borderRadius: 2,
+                                    padding: 1, position: 'relative',
+                                }}>
+                                    <div style={{ width: `${battery}%`, height: '100%', background: 'currentColor', borderRadius: 1 }} />
+                                </div>
+                                <span style={{ fontSize: 10, fontWeight: 600, marginLeft: 1 }}>{battery}%</span>
+                            </div>
+                        </div>
+                        {/* Punch hole */}
+                        <div style={{
+                            position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
+                            width: 12, height: 12, background: '#000', borderRadius: '50%', zIndex: 30,
+                        }} />
+                        {/* Content area */}
+                        <div style={{
+                            position: 'absolute', top: 28, left: 0, right: 0, bottom: 0,
+                            overflow: 'hidden', background: dark ? '#000' : '#fff',
+                        }}>
+                            {children}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        /* ============================================================
+         * MOCK DATA (Indian-localized)
+         * ============================================================ */
+        const MOCK = {
+            // Indian names (Hindi, Tamil, Telugu, Bengali, Punjabi mix)
+            contacts: [
+                { id: 'c1', name: 'Rahul Sharma', avatar: 'RS', color: '#1890FF', balance: 12500, lastDate: '15/01/2025', due: '20/02/2025', progress: 65, phone: '+91 98765 43210' },
+                { id: 'c2', name: 'Priya Patel', avatar: 'PP', color: '#FA8C16', balance: -4500, lastDate: '12/01/2025', due: '15/02/2025', progress: 30, phone: '+91 98123 45678' },
+                { id: 'c3', name: 'Amit Kumar', avatar: 'AK', color: '#52C41A', balance: 80000, lastDate: '10/01/2025', due: '01/03/2025', progress: 80, phone: '+91 99887 65432' },
+                { id: 'c4', name: 'Sneha Reddy', avatar: 'SR', color: '#722ED1', balance: -15000, lastDate: '08/01/2025', due: '25/01/2025', progress: 20, phone: '+91 91234 56789' },
+                { id: 'c5', name: 'Vikram Singh', avatar: 'VS', color: '#13C2C2', balance: 25000, lastDate: '05/01/2025', due: '15/02/2025', progress: 50, phone: '+91 97654 32109' },
+                { id: 'c6', name: 'Anjali Mehta', avatar: 'AM', color: '#EB2F96', balance: 5000, lastDate: '03/01/2025', due: '10/02/2025', progress: 40, phone: '+91 96543 21098' },
+                { id: 'c7', name: 'Rajesh Kumar', avatar: 'RK', color: '#2F54EB', balance: 18000, lastDate: '02/01/2025', due: '28/02/2025', progress: 55, phone: '+91 95321 78901' },
+                { id: 'c8', name: 'Ramesh Iyer', avatar: 'RI', color: '#A0D911', balance: -3500, lastDate: '01/01/2025', due: '18/02/2025', progress: 25, phone: '+91 94123 67890' },
+            ],
+            transactions: [
+                { id: 't1', contactId: 'c1', type: 'lent', amount: 5000, date: '15/01/2025', time: '03:30 PM', note: 'Festival advance for Diwali', icon: 'out' },
+                { id: 't2', contactId: 'c1', type: 'received', amount: 2000, date: '10/01/2025', time: '11:00 AM', note: 'Partial repayment', icon: 'in' },
+                { id: 't3', contactId: 'c1', type: 'lent', amount: 10000, date: '02/01/2025', time: '05:45 PM', note: 'Medical emergency', icon: 'out' },
+                { id: 't4', contactId: 'c1', type: 'received', amount: 500, date: '28/12/2024', time: '09:15 AM', note: '', icon: 'in' },
+                { id: 't5', contactId: 'c3', type: 'lent', amount: 80000, date: '10/01/2025', time: '02:15 PM', note: 'Business investment', icon: 'out' },
+                { id: 't6', contactId: 'c5', type: 'lent', amount: 25000, date: '05/01/2025', time: '10:00 AM', note: '', icon: 'out' },
+                { id: 't7', contactId: 'c7', type: 'lent', amount: 18000, date: '02/01/2025', time: '04:30 PM', note: 'Bike purchase', icon: 'out' },
+                { id: 't8', contactId: 'c4', type: 'lent', amount: 15000, date: '08/01/2025', time: '06:20 PM', note: 'Rent help', icon: 'out' },
+                { id: 't9', contactId: 'c2', type: 'lent', amount: 4500, date: '12/01/2025', time: '01:45 PM', note: 'Lunch & groceries', icon: 'out' },
+                { id: 't10', contactId: 'c6', type: 'lent', amount: 5000, date: '03/01/2025', time: '07:30 PM', note: '', icon: 'out' },
+            ],
+        };
+
+        /* ============================================================
+         * UTILITIES
+         * ============================================================ */
+        const formatINR = (n) => {
+            // Indian thousand separator: 1,00,000
+            const num = Math.abs(n);
+            const str = num.toString();
+            let result = '';
+            if (str.length <= 3) return '\u20B9 ' + str;
+            const last3 = str.slice(-3);
+            const rest = str.slice(0, -3);
+            // Group rest by 2 from right
+            let grouped = '';
+            for (let i = rest.length - 1, c = 0; i >= 0; i--, c++) {
+                if (c > 0 && c % 2 === 0) grouped = ',' + grouped;
+                grouped = rest[i] + grouped;
+            }
+            return (n < 0 ? '-\u20B9 ' : '\u20B9 ') + grouped + ',' + last3;
+        };
+
+        const formatDate = (d) => d; // already DD/MM/YYYY
+
+        /* ============================================================
+         * ICON SET (SVG, no left-hand gestures)
+         * ============================================================ */
+        const I = {
+            Back: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Forward: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Close: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            More: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" {...p}><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>,
+            Edit: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Trash: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Plus: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Phone: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Calendar: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2" /><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Clock: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" /><path d="M12 6v6l4 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Up: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Down: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Home: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Users: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Settings: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" /><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Search: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" /><path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Check: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Eye: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" /></svg>,
+            EyeOff: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Bell: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Lock: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" strokeWidth="2" /><path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Shield: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            ChevronRight: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            ChevronDown: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            MoneyIn: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            MoneyOut: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+            Logout: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+            Info: (p) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" {...p}><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" /><path d="M12 16v-4M12 8h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+        };
+
+        /* ============================================================
+         * SHARED COMPONENTS
+         * ============================================================ */
+        const Avatar = ({ name, color, size = 40 }) => {
+            const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            return (
+                <div style={{
+                    width: size, height: size, borderRadius: '50%',
+                    background: color, color: '#fff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: size * 0.36, fontWeight: 600, flexShrink: 0,
+                }}>{initials}</div>
+            );
+        };
+
+        const BottomNav = ({ active = 'home', onNav }) => (
+            <div style={{
+                position: 'absolute', bottom: 0, left: 0, right: 0,
+                background: '#fff', borderTop: '1px solid var(--color-divider)',
+                display: 'flex', padding: '8px 0 6px', zIndex: 10,
+            }}>
+                {[
+                    { k: 'home', l: 'Home', ic: I.Home, to: 'home' },
+                    { k: 'contact', l: 'Contact', ic: I.Users, to: 'contact-list' },
+                    { k: 'settings', l: 'Settings', ic: I.Settings, to: 'settings' },
+                ].map(({ k, l, ic: Ic, to }) => (
+                    <div key={k} onClick={() => onNav && onNav(to)} style={{
+                        flex: 1, display: 'flex', flexDirection: 'column',
+                        alignItems: 'center', gap: 2, padding: '4px 0',
+                        color: k === active ? 'var(--color-primary)' : 'var(--color-text-tertiary)',
+                        cursor: onNav ? 'pointer' : 'default',
+                    }}>
+                        <Ic />
+                        <span style={{ fontSize: 11, fontWeight: k === active ? 600 : 400 }}>{l}</span>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const AppBar = ({ title, left, right, bg = '#fff' }) => (
+            <div style={{
+                height: 52, padding: '0 16px', display: 'flex', alignItems: 'center',
+                justifyContent: 'space-between', background: bg, flexShrink: 0,
+                borderBottom: bg === 'transparent' ? 'none' : '1px solid var(--color-divider)',
+            }}>
+                <div style={{ width: 32, display: 'flex' }}>{left}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--color-text-primary)' }}>{title}</div>
+                <div style={{ width: 32, display: 'flex', justifyContent: 'flex-end' }}>{right}</div>
+            </div>
+        );
+
+        const Card = ({ children, p = 16, radius = 12, shadow = '0 2px 8px rgba(0,0,0,0.06)', style = {} }) => (
+            <div style={{
+                background: '#fff', borderRadius: radius, padding: p,
+                boxShadow: shadow, ...style,
+            }}>{children}</div>
+        );
+
+        const Button = ({ children, onClick, variant = 'primary', block, disabled, size = 'md', style = {} }) => {
+            const heights = { sm: 32, md: 40, lg: 48 };
+            const colors = {
+                primary: { bg: 'var(--color-primary)', color: '#fff', border: 'none' },
+                secondary: { bg: '#fff', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' },
+                danger: { bg: 'var(--color-error)', color: '#fff', border: 'none' },
+                ghost: { bg: 'transparent', color: 'var(--color-primary)', border: 'none' },
+            };
+            const c = colors[variant];
+            return (
+                <button onClick={onClick} disabled={disabled} style={{
+                    height: heights[size], padding: size === 'sm' ? '4px 12px' : size === 'lg' ? '12px 24px' : '8px 16px',
+                    background: disabled ? 'var(--color-background)' : c.bg,
+                    color: disabled ? 'var(--color-text-disabled)' : c.color,
+                    border: c.border, borderRadius: 8,
+                    fontSize: size === 'sm' ? 12 : 14, fontWeight: 600,
+                    width: block ? '100%' : 'auto', cursor: disabled ? 'not-allowed' : 'pointer',
+                    transition: 'all 150ms', ...style,
+                }}>{children}</button>
+            );
+        };
+
+        const Input = ({ label, value, placeholder, type = 'text', right, prefix, error }) => (
+            <div style={{ marginBottom: 12 }}>
+                {label && <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 6, fontWeight: 500 }}>{label}</div>}
+                <div style={{
+                    display: 'flex', alignItems: 'center', gap: 8,
+                    border: `1px solid ${error ? 'var(--color-error)' : 'var(--color-border)'}`,
+                    borderRadius: 8, padding: '8px 12px', background: '#fff',
+                }}>
+                    {prefix && <span style={{ color: 'var(--color-text-tertiary)', fontSize: 14 }}>{prefix}</span>}
+                    <input value={value} placeholder={placeholder} type={type} style={{
+                        flex: 1, border: 'none', outline: 'none', fontSize: 14,
+                        background: 'transparent', color: 'var(--color-text-primary)',
+                    }} readOnly />
+                    {right}
+                </div>
+                {error && <div style={{ fontSize: 12, color: 'var(--color-error)', marginTop: 4 }}>{error}</div>}
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 1: SPLASH
+         * ============================================================ */
+        const ScreenSplash = () => (
+            <div style={{
+                height: '100%', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center', background: '#fff',
+            }}>
+                <div style={{
+                    width: 96, height: 96, borderRadius: 24, background: 'var(--color-primary)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 8px 24px rgba(24,144,255,0.32)', marginBottom: 20,
+                }}>
+                    <span style={{ fontSize: 44, color: '#fff', fontWeight: 700 }}>₹</span>
+                </div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--color-text-primary)' }}>Loan Manage</div>
+                <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginTop: 6 }}>Your trusted money companion</div>
+                <div style={{ marginTop: 60, display: 'flex', gap: 6 }}>
+                    {[0, 1, 2].map(i => (
+                        <div key={i} style={{
+                            width: 6, height: 6, borderRadius: '50%',
+                            background: 'var(--color-primary)',
+                            opacity: 0.3 + i * 0.25,
+                        }} />
+                    ))}
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 2: LOGIN
+         * ============================================================ */
+        const ScreenLogin = () => (
+            <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+                <div style={{
+                    height: 120, background: 'linear-gradient(135deg, #1890FF 0%, #40A9FF 100%)',
+                    borderBottomLeftRadius: 32, borderBottomRightRadius: 32,
+                    position: 'relative',
+                }}>
+                    <div style={{ position: 'absolute', bottom: -28, right: 24, width: 56, height: 56, borderRadius: 16,
+                        background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                    }}>
+                        <span style={{ fontSize: 28, color: 'var(--color-primary)', fontWeight: 700 }}>₹</span>
+                    </div>
+                </div>
+                <div style={{ padding: '48px 24px 24px', flex: 1 }}>
+                    <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>Welcome back</div>
+                    <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginBottom: 24 }}>Sign in with your mobile number</div>
+
+                    <Input label="Mobile Number" value="98765 43210" prefix={<span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, color: 'var(--color-text-secondary)' }}><span>+91</span> |</span>} />
+
+                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, marginBottom: 12 }}>
+                        <div style={{ flex: 1 }}>
+                            <Input label="Verification Code" value="234 891" placeholder="6-digit code" />
+                        </div>
+                        <Button size="md" variant="secondary" style={{ height: 36, marginBottom: 12 }}>Resend</Button>
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 16, marginTop: -8 }}>
+                        Resend available in <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>45s</span>
+                        <span style={{ marginLeft: 12, color: 'var(--color-primary)', fontWeight: 500 }}>Use voice call</span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                        <div style={{
+                            width: 16, height: 16, borderRadius: 4, background: 'var(--color-primary)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        }}>
+                            <I.Check style={{ color: '#fff' }} />
+                        </div>
+                        <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                            I agree to the <span style={{ color: 'var(--color-primary)' }}>Privacy Policy</span> and <span style={{ color: 'var(--color-primary)' }}>Terms of Service</span>
+                        </span>
+                    </div>
+
+                    <Button block size="lg">Log In</Button>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 3: PERMISSION REQUEST (extra)
+         * ============================================================ */
+        const ScreenPermission = () => (
+            <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)' }}>
+                    <div style={{
+                        background: '#fff', borderRadius: 24, padding: '28px 24px 24px',
+                        width: '80%', maxWidth: 320, textAlign: 'center',
+                        boxShadow: '0 12px 48px rgba(0,0,0,0.2)',
+                    }}>
+                        <div style={{
+                            width: 56, height: 56, borderRadius: '50%',
+                            background: 'var(--color-primary-light)', color: 'var(--color-primary)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            margin: '0 auto 16px',
+                        }}>
+                            <I.Phone style={{ width: 28, height: 28 }} />
+                        </div>
+                        <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8 }}>Allow SMS Access</div>
+                        <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.5, marginBottom: 20 }}>
+                            We need to read your SMS to auto-detect verification codes and protect your account.
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <Button block>Allow</Button>
+                            <Button block variant="secondary">Not Now</Button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 4: HOME / DASHBOARD
+         * ============================================================ */
+        const ScreenHome = () => {
+            const totalIncome = MOCK.contacts.filter(c => c.balance > 0).reduce((s, c) => s + c.balance, 0);
+            const totalExpense = MOCK.contacts.filter(c => c.balance < 0).reduce((s, c) => s + Math.abs(c.balance), 0);
+            const netBalance = totalIncome - totalExpense;
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '12px 16px 16px', background: '#fff', flexShrink: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                            <div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Good morning</div>
+                                <div style={{ fontSize: 17, fontWeight: 700 }}>Hi, Aarav 👋</div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <I.Search />
+                                </div>
+                                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <I.Bell />
+                                </div>
+                            </div>
+                        </div>
+                        {/* BIG Net Balance Card */}
+                        <div style={{
+                            background: netBalance >= 0
+                                ? 'linear-gradient(135deg, #E6F7FF 0%, #BAE7FF 100%)'
+                                : 'linear-gradient(135deg, #FFF2F0 0%, #FFD6D6 100%)',
+                            borderRadius: 16, padding: '18px 20px', marginBottom: 12,
+                            position: 'relative', overflow: 'hidden',
+                        }}>
+                            <div style={{
+                                position: 'absolute', top: -20, right: -20, width: 100, height: 100,
+                                borderRadius: '50%', background: 'rgba(255,255,255,0.4)',
+                            }} />
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
+                                <div style={{ fontSize: 11, color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)', fontWeight: 600, letterSpacing: 0.3, textTransform: 'uppercase' }}>
+                                    Net Balance {netBalance >= 0 ? '↗' : '↘'}
+                                </div>
+                                <div style={{
+                                    fontSize: 9, padding: '2px 6px', borderRadius: 4,
+                                    background: 'rgba(255,255,255,0.6)',
+                                    color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)',
+                                    fontWeight: 600,
+                                }}>{MOCK.contacts.length} contacts</div>
+                            </div>
+                            <div style={{
+                                fontSize: 36, fontWeight: 800, marginTop: 4, letterSpacing: -0.5,
+                                color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)',
+                            }} className="font-mono">
+                                {netBalance >= 0 ? '+' : '-'}{formatINR(Math.abs(netBalance))}
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>
+                                {netBalance >= 0 ? 'You will receive overall' : 'You owe overall'} · across {MOCK.contacts.length} contacts
+                            </div>
+                        </div>
+                        <Card p={14}>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                                <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-success-bg)', borderRadius: 10 }}>
+                                    <div style={{ fontSize: 10, color: 'var(--color-success)', fontWeight: 600, marginBottom: 2 }}>↗ Income</div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">{formatINR(totalIncome)}</div>
+                                </div>
+                                <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-error-bg)', borderRadius: 10 }}>
+                                    <div style={{ fontSize: 10, color: 'var(--color-error)', fontWeight: 600, marginBottom: 2 }}>↘ Expense</div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">{formatINR(totalExpense)}</div>
+                                </div>
+                            </div>
+                        </Card>
+                    </div>
+
+                    <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 80px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                            <div>
+                                <div style={{ fontSize: 13, fontWeight: 600 }}>Recent Transfer Records</div>
+                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Last {MOCK.transactions.length} transactions</div>
+                            </div>
+                            <div style={{ fontSize: 11, color: 'var(--color-primary)' }}>See all</div>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {MOCK.transactions.map(t => {
+                                const c = MOCK.contacts.find(ct => ct.id === t.contactId);
+                                if (!c) return null;
+                                const isLent = t.type === 'lent';
+                                return (
+                                    <Card key={t.id} p={12}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                            <div style={{
+                                                width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+                                                background: isLent ? 'var(--color-error-bg)' : 'var(--color-success-bg)',
+                                                color: isLent ? 'var(--color-error)' : 'var(--color-success)',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            }}>
+                                                {isLent ? <I.MoneyOut /> : <I.MoneyIn />}
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                        <span style={{ color: 'var(--color-text-tertiary)', fontWeight: 500 }}>{isLent ? 'To' : 'From'} </span>{c.name}
+                                                    </div>
+                                                    <div style={{ fontSize: 13, fontWeight: 700, color: isLent ? 'var(--color-error)' : 'var(--color-success)', flexShrink: 0, marginLeft: 8 }} className="font-mono">
+                                                        {isLent ? '-' : '+'}{formatINR(t.amount).replace('\u20B9 ', '')}
+                                                    </div>
+                                                </div>
+                                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>{t.date} · {t.time}</div>
+                                                {t.note && <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 3, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>"{t.note}"</div>}
+                                            </div>
+                                        </div>
+                                    </Card>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* FAB + action buttons */}
+                    <div style={{ position: 'absolute', bottom: 64, left: 0, right: 0, padding: '0 16px', display: 'flex', gap: 10, justifyContent: 'center' }}>
+                        <Button size="lg" style={{ flex: 1, background: 'var(--color-loan)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <I.MoneyOut /> Loan
+                        </Button>
+                        <Button size="lg" style={{ flex: 1, background: 'var(--color-repay)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <I.MoneyIn /> Repay
+                        </Button>
+                    </div>
+                    <BottomNav active="home" />
+                </div>
+            );
+        };
+
+        /* ============================================================
+         * SCREEN 5: HOME EMPTY STATE (extra)
+         * ============================================================ */
+        const ScreenHomeEmpty = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ padding: '12px 16px 16px', background: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Welcome</div>
+                            <div style={{ fontSize: 17, fontWeight: 700 }}>Hi, Aarav 👋</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Search /></div>
+                            <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Bell /></div>
+                        </div>
+                    </div>
+                </div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center' }}>
+                    <div style={{
+                        width: 120, height: 120, borderRadius: '50%',
+                        background: 'var(--color-primary-light)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20,
+                    }}>
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="1.5">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6" strokeLinecap="round" />
+                        </svg>
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>EMPTY YOUR FIRST LOAN</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, maxWidth: 220, marginBottom: 24 }}>
+                        Tap the button below to record your first transaction with friends or family.
+                    </div>
+                    <Button size="lg" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <I.Plus /> Add First Transaction
+                    </Button>
+                </div>
+                <BottomNav active="home" />
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 6: CONTACT LIST
+         * ============================================================ */
+        const ScreenContactList = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+                <div style={{ padding: '12px 16px', background: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                        <div>
+                            <div style={{ fontSize: 18, fontWeight: 700 }}>Contact List</div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>Tap the delete icon to remove a contact</div>
+                        </div>
+                        <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Search /></div>
+                    </div>
+                </div>
+                <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 24px' }}>
+                    {MOCK.contacts.map((c, idx) => (
+                        <Card key={c.id} p={12} style={{
+                            marginBottom: 10,
+                            border: idx === 1 ? '2px solid var(--color-primary)' : '1px solid transparent',
+                            boxShadow: idx === 1 ? '0 0 0 4px rgba(24,144,255,0.12)' : '0 2px 8px rgba(0,0,0,0.06)',
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <Avatar name={c.name} color={c.color} size={36} />
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <div style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</div>
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: c.balance > 0 ? 'var(--color-success)' : 'var(--color-error)' }} className="font-mono">
+                                            {formatINR(c.balance)}
+                                        </div>
+                                    </div>
+                                    <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>Due on {c.due}</div>
+                                    <div style={{ height: 3, background: 'var(--color-background)', borderRadius: 2, marginTop: 6, overflow: 'hidden' }}>
+                                        <div style={{ width: `${c.progress}%`, height: '100%', background: c.balance > 0 ? 'var(--color-success)' : 'var(--color-error)' }} />
+                                    </div>
+                                </div>
+                                <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--color-error-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <I.Trash style={{ color: 'var(--color-error)', width: 16, height: 16 }} />
+                                </div>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+                {/* Click delete button modal demo (static) */}
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', zIndex: 30 }}>
+                    <div style={{ background: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: '20px 20px 28px' }}>
+                        <div style={{ width: 36, height: 4, background: 'var(--color-divider)', borderRadius: 2, margin: '0 auto 16px' }} />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                            <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--color-error-bg)', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Trash /></div>
+                            <div>
+                                <div style={{ fontSize: 15, fontWeight: 600 }}>Delete this contact?</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>This will remove all transactions with this person</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: 12, background: 'var(--color-background)', borderRadius: 8, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <Avatar name="Priya Patel" color="#FA8C16" size={32} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 13, fontWeight: 600 }}>Priya Patel</div>
+                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>4 transactions · Net -₹ 4,500</div>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 10 }}>
+                            <Button block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                            <Button block variant="danger" size="lg" style={{ flex: 1 }}>Delete</Button>
+                        </div>
+                    </div>
+                </div>
+                <BottomNav active="contact" />
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 7: CONTACT DETAIL
+         * ============================================================ */
+        const ScreenContactDetail = () => {
+            const c = MOCK.contacts[0];
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <AppBar
+                        title="Detail"
+                        left={<I.Back />}
+                        right={<I.More />}
+                    />
+                    <div style={{ padding: '12px 16px', background: '#fff' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                            <Avatar name={c.name} color={c.color} size={56} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700 }}>{c.name}</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                            </div>
+                            <div style={{
+                                padding: '4px 8px', background: 'var(--color-success-bg)',
+                                color: 'var(--color-success)', fontSize: 10, fontWeight: 600, borderRadius: 4,
+                            }}>In Progress</div>
+                        </div>
+                        <div style={{
+                            padding: '14px 16px', background: 'var(--color-pink-bg)', borderRadius: 12,
+                            textAlign: 'center', marginBottom: 10,
+                        }}>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Net Balance</div>
+                            <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">
+                                +{formatINR(c.balance)}
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Due on {c.due}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-success-bg)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-success)', fontWeight: 600 }}>Income</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">{formatINR(15000)}</div>
+                            </div>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-error-bg)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-error)', fontWeight: 600 }}>Expense</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">{formatINR(2500)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 80px' }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: 'var(--color-text-secondary)' }}>Transaction History</div>
+                        {MOCK.transactions.map(t => (
+                            <Card key={t.id} p={12} style={{ marginBottom: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                    <div style={{
+                                        width: 32, height: 32, borderRadius: 8,
+                                        background: t.type === 'lent' ? 'var(--color-error-bg)' : 'var(--color-success-bg)',
+                                        color: t.type === 'lent' ? 'var(--color-error)' : 'var(--color-success)',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    }}>
+                                        {t.type === 'lent' ? <I.MoneyOut /> : <I.MoneyIn />}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <div style={{ fontSize: 12, fontWeight: 600 }}>{t.type === 'lent' ? 'lent' : 'received'}</div>
+                                            <div style={{ fontSize: 13, fontWeight: 700, color: t.type === 'lent' ? 'var(--color-error)' : 'var(--color-success)' }} className="font-mono">
+                                                {t.type === 'lent' ? '-' : '+'}{formatINR(t.amount).replace('₹ ', '')}
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>{t.date} · {t.time}</div>
+                                            <div style={{ display: 'flex', gap: 6 }}>
+                                                <div style={{ width: 24, height: 24, borderRadius: 4, background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <I.Edit style={{ color: 'var(--color-text-secondary)' }} />
+                                                </div>
+                                                <div style={{ width: 24, height: 24, borderRadius: 4, background: 'var(--color-error-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <I.Trash style={{ color: 'var(--color-error)' }} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {t.note && <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 4, fontStyle: 'italic' }}>{t.note}</div>}
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '10px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)' }}>
+                        <Button block size="lg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <I.Plus /> Add Transaction
+                        </Button>
+                    </div>
+                </div>
+            );
+        };
+
+        /* ============================================================
+         * SCREEN 8: CONTACT DETAIL EMPTY (extra)
+         * ============================================================ */
+        const ScreenContactEmpty = () => {
+            const c = MOCK.contacts[2]; // Amit Kumar (no transactions for demo)
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <AppBar title="Detail" left={<I.Back />} right={<I.More />} />
+                    <div style={{ padding: '12px 16px', background: '#fff' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                            <Avatar name={c.name} color={c.color} size={56} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700 }}>{c.name}</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                            </div>
+                            <div style={{ padding: '4px 8px', background: 'var(--color-warning-bg)', color: 'var(--color-warning)', fontSize: 10, fontWeight: 600, borderRadius: 4 }}>No Activity</div>
+                        </div>
+                        <div style={{ padding: '14px 16px', background: 'var(--color-pink-bg)', borderRadius: 12, textAlign: 'center', marginBottom: 10 }}>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Net Balance</div>
+                            <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--color-text-tertiary)' }} className="font-mono">₹ 0</div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>No due date</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-background)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-text-tertiary)', fontWeight: 600 }}>Income</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-tertiary)' }} className="font-mono">₹ 0</div>
+                            </div>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-background)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-text-tertiary)', fontWeight: 600 }}>Expense</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-tertiary)' }} className="font-mono">₹ 0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style={{ flex: 1, padding: '12px 16px 80px', overflow: 'auto' }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 12, color: 'var(--color-text-secondary)' }}>Transaction History</div>
+                        <div style={{
+                            padding: '40px 20px', textAlign: 'center',
+                            border: '2px dashed var(--color-divider)', borderRadius: 12,
+                            background: '#fff',
+                        }}>
+                            <div style={{
+                                width: 56, height: 56, borderRadius: '50%',
+                                background: 'var(--color-background)',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                margin: '0 auto 10px',
+                            }}>
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-tertiary)" strokeWidth="1.5">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <path d="M16 2v4M8 2v4M3 10h18" strokeLinecap="round" />
+                                </svg>
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 4 }}>No transfer records</div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', lineHeight: 1.5, maxWidth: 220, margin: '0 auto' }}>
+                                You haven't recorded any loans or repayments with {c.name.split(' ')[0]} yet.
+                            </div>
+                        </div>
+                    </div>
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '10px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)' }}>
+                        <Button block size="lg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <I.Plus /> Add First Transaction
+                        </Button>
+                    </div>
+                </div>
+            );
+        };
+
+        /* ============================================================
+         * SCREEN 9: DELETE CONFIRMATION (bottom sheet)
+         * ============================================================ */
+        const ScreenDeleteConfirm = () => (
+            <div style={{ height: '100%', background: 'rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                <div style={{ background: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: '20px 20px 28px' }}>
+                    <div style={{ width: 36, height: 4, background: 'var(--color-divider)', borderRadius: 2, margin: '0 auto 16px' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                        <div style={{
+                            width: 40, height: 40, borderRadius: 8, background: 'var(--color-error-bg)',
+                            color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        }}><I.Trash /></div>
+                        <div>
+                            <div style={{ fontSize: 15, fontWeight: 600 }}>Delete this record?</div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>This action cannot be undone</div>
+                        </div>
+                    </div>
+                    <div style={{ padding: 12, background: 'var(--color-background)', borderRadius: 8, marginBottom: 16 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>You lent</div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">- ₹ 5,000</div>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 2 }}>to Rahul Sharma · 15/01/2025</div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 10 }}>
+                        <Button block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                        <Button block variant="danger" size="lg" style={{ flex: 1 }}>Delete</Button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 10: ADD TRANSACTION
+         * ============================================================ */
+        const ScreenAddTransaction = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="New Transaction" left={<I.Close />} right={<I.More />} />
+
+                <div style={{ padding: '12px 16px' }}>
+                    <div style={{
+                        background: 'var(--color-pink-bg)', borderRadius: 12, padding: '20px 16px',
+                        textAlign: 'center', marginBottom: 14,
+                    }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Amount</div>
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}>
+                            <span style={{ fontSize: 18, color: 'var(--color-text-primary)', fontWeight: 600 }}>₹</span>
+                            <span style={{ fontSize: 40, fontWeight: 700, color: 'var(--color-text-primary)' }} className="font-mono">5,000</span>
+                            <span style={{ width: 2, height: 32, background: 'var(--color-primary)', marginLeft: 2, animation: 'blink 1s infinite' }} />
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', background: 'var(--color-background)', borderRadius: 8, padding: 3, marginBottom: 14 }}>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', background: '#fff', borderRadius: 6, fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>
+                            ↗ Paid
+                        </div>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, color: 'var(--color-text-tertiary)' }}>
+                            ↘ Received
+                        </div>
+                    </div>
+
+                    {/* Name input with dropdown */}
+                    <div style={{ marginBottom: 10, position: 'relative' }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 6, fontWeight: 500 }}>Name</div>
+                        <div style={{
+                            display: 'flex', alignItems: 'center', gap: 8,
+                            border: '1px solid var(--color-primary)',
+                            borderRadius: 8, padding: '8px 12px', background: '#fff',
+                            boxShadow: '0 0 0 3px rgba(24,144,255,0.12)',
+                        }}>
+                            <I.Search style={{ color: 'var(--color-text-tertiary)' }} />
+                            <div style={{ flex: 1, fontSize: 14, color: 'var(--color-text-primary)' }}>
+                                Ra<span style={{ width: 2, height: 16, background: 'var(--color-primary)', display: 'inline-block', marginLeft: 1, verticalAlign: 'middle', animation: 'blink 1s infinite' }} />
+                            </div>
+                            <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <I.Close style={{ width: 12, height: 12, color: 'var(--color-text-tertiary)' }} />
+                            </div>
+                        </div>
+                        {/* Dropdown of matching contacts */}
+                        <div style={{
+                            position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20,
+                            background: '#fff', border: '1px solid var(--color-divider)',
+                            borderRadius: 8, marginTop: 4, boxShadow: '0 6px 16px rgba(0,0,0,0.1)',
+                            overflow: 'hidden',
+                        }}>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', padding: '8px 12px 4px', textTransform: 'uppercase', letterSpacing: 0.3, fontWeight: 600 }}>
+                                3 matches
+                            </div>
+                            {[
+                                { c: MOCK.contacts[0], highlight: true },
+                                { c: MOCK.contacts[6], highlight: false },
+                                { c: MOCK.contacts[7], highlight: false },
+                            ].map(({ c, highlight }) => (
+                                <div key={c.id} style={{
+                                    display: 'flex', alignItems: 'center', gap: 10,
+                                    padding: '8px 12px',
+                                    background: highlight ? 'var(--color-primary-light)' : '#fff',
+                                }}>
+                                    <Avatar name={c.name} color={c.color} size={28} />
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ fontSize: 12, fontWeight: 500 }}>
+                                            <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>Ra</span>{c.name.slice(2)}
+                                        </div>
+                                        <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                                    </div>
+                                    {highlight && <I.Check style={{ color: 'var(--color-primary)' }} />}
+                                </div>
+                            ))}
+                            <div style={{ padding: '8px 12px', background: 'var(--color-background)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--color-text-secondary)' }}>
+                                <I.Plus style={{ color: 'var(--color-primary)', width: 14, height: 14 }} />
+                                <span>Add new contact <strong>"Ra"</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <I.Calendar style={{ color: 'var(--color-text-tertiary)' }} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Time</div>
+                                <div style={{ fontSize: 13, fontWeight: 500 }}>15/01/2025 03:30 PM</div>
+                            </div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Note (optional)</div>
+                        <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>Festival advance for Diwali</div>
+                    </Card>
+                </div>
+
+                <div style={{ marginTop: 'auto', padding: '12px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)', display: 'flex', gap: 10 }}>
+                    <Button block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                    <Button block size="lg" style={{ flex: 1.5 }}>Save</Button>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 11: EDIT TRANSACTION
+         * ============================================================ */
+        const ScreenEditTransaction = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="Edit Transaction" left={<I.Close />} right={<I.More />} />
+
+                <div style={{ padding: '12px 16px' }}>
+                    <div style={{
+                        background: 'var(--color-pink-bg)', borderRadius: 12, padding: '20px 16px',
+                        textAlign: 'center', marginBottom: 14,
+                    }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Amount</div>
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}>
+                            <span style={{ fontSize: 18, color: 'var(--color-text-primary)', fontWeight: 600 }}>₹</span>
+                            <span style={{ fontSize: 40, fontWeight: 700, color: 'var(--color-text-primary)' }} className="font-mono">5,000</span>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', background: 'var(--color-background)', borderRadius: 8, padding: 3, marginBottom: 14 }}>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', background: '#fff', borderRadius: 6, fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>↗ Paid</div>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, color: 'var(--color-text-tertiary)' }}>↘ Received</div>
+                    </div>
+
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <Avatar name="Rahul Sharma" color="#1890FF" size={32} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Name</div>
+                                <div style={{ fontSize: 13, fontWeight: 500 }}>Rahul Sharma</div>
+                            </div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <I.Calendar style={{ color: 'var(--color-text-tertiary)' }} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Time</div>
+                                <div style={{ fontSize: 13, fontWeight: 500 }}>15/01/2025 03:30 PM</div>
+                            </div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Note (optional)</div>
+                        <div style={{ fontSize: 13 }}>Festival advance for Diwali</div>
+                    </Card>
+                </div>
+
+                <div style={{ marginTop: 'auto', padding: '12px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)', display: 'flex', gap: 10 }}>
+                    <Button block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                    <Button block size="lg" style={{ flex: 1.5 }}>Update</Button>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 12: SAVE CONFIRMATION (extra)
+         * ============================================================ */
+        const ScreenSaveConfirm = () => (
+            <div style={{ height: '100%', background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+                <div style={{ background: '#fff', borderRadius: 16, padding: '24px 20px', width: '100%', maxWidth: 280, textAlign: 'center' }}>
+                    <div style={{
+                        width: 56, height: 56, borderRadius: '50%', background: 'var(--color-success-bg)',
+                        color: 'var(--color-success)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        margin: '0 auto 12px',
+                    }}>
+                        <I.Check style={{ width: 32, height: 32 }} />
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Saved Successfully</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, marginBottom: 16 }}>
+                        You lent <span style={{ fontWeight: 600, color: 'var(--color-error)' }}>₹ 5,000</span> to Rahul Sharma
+                        <br />Remaining balance: <span style={{ fontWeight: 600, color: 'var(--color-success)' }}>₹ 12,500</span>
+                    </div>
+                    <Button block>OK</Button>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 13: LOGIN ERROR (extra)
+         * ============================================================ */
+        const ScreenLoginError = () => (
+            <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+                <div style={{
+                    height: 120, background: 'linear-gradient(135deg, #1890FF 0%, #40A9FF 100%)',
+                    borderBottomLeftRadius: 32, borderBottomRightRadius: 32,
+                }} />
+                <div style={{ padding: '24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>Welcome back</div>
+                    <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginBottom: 24 }}>Sign in with your mobile number</div>
+
+                    <Input label="Mobile Number" value="12345" prefix={<span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, color: 'var(--color-text-secondary)' }}><span>+91</span> |</span>} error="Please enter a valid 10-digit mobile number" />
+
+                    <div style={{ flex: 1 }} />
+
+                    <div style={{
+                        padding: 12, background: 'var(--color-error-bg)',
+                        borderRadius: 8, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10,
+                    }}>
+                        <div style={{ color: 'var(--color-error)' }}><I.Info /></div>
+                        <div>
+                            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-error)' }}>Verification code error</div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 2 }}>The code you entered is incorrect or expired</div>
+                        </div>
+                    </div>
+
+                    <Button block size="lg" disabled>Log In</Button>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 14: SAVE ERROR (extra - network error)
+         * ============================================================ */
+        const ScreenSaveError = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="New Transaction" left={<I.Close />} right={<I.More />} />
+
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center' }}>
+                    <div style={{
+                        width: 80, height: 80, borderRadius: '50%', background: 'var(--color-error-bg)',
+                        color: 'var(--color-error)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16,
+                    }}>
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4M12 16h.01" strokeLinecap="round" />
+                        </svg>
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Save Failed</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, maxWidth: 240, marginBottom: 20 }}>
+                        Unable to save your transaction. Please check your input and try again.
+                    </div>
+                    <div style={{ display: 'flex', gap: 10, width: '100%' }}>
+                        <Button block variant="secondary" size="lg" style={{ flex: 1 }}>Back</Button>
+                        <Button block size="lg" style={{ flex: 1 }}>Try Again</Button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        /* ============================================================
+         * SCREEN 15: SETTINGS
+         * ============================================================ */
+        const ScreenSettings = () => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="Settings" left={<I.Back />} />
+
+                <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 80px' }}>
+                    {/* Profile Card */}
+                    <Card p={16} style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{
+                            width: 56, height: 56, borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #1890FF 0%, #722ED1 100%)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            color: '#fff', fontSize: 22, fontWeight: 700,
+                        }}>A</div>
+                        <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: 15, fontWeight: 600 }}>Aarav Gupta</div>
+                            <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>+91 98765 43210</div>
+                        </div>
+                        <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                    </Card>
+
+                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingLeft: 4 }}>Data & Security</div>
+                    <Card p={0} style={{ marginBottom: 12, overflow: 'hidden' }}>
+                        {[
+                            { ic: I.Shield, l: 'Clear Cache', r: '12.4 MB' },
+                            { ic: I.Lock, l: 'Privacy Policy', r: null },
+                            { ic: I.Info, l: 'Terms of Service', r: null },
+                        ].map((item, i, arr) => (
+                            <div key={item.l} style={{
+                                padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12,
+                                borderBottom: i < arr.length - 1 ? '1px solid var(--color-divider)' : 'none',
+                            }}>
+                                <div style={{ color: 'var(--color-text-secondary)' }}>{item.ic}</div>
+                                <div style={{ flex: 1, fontSize: 13 }}>{item.l}</div>
+                                {item.r && <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{item.r}</div>}
+                                <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                            </div>
+                        ))}
+                    </Card>
+
+                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingLeft: 4 }}>Support</div>
+                    <Card p={0} style={{ marginBottom: 12, overflow: 'hidden' }}>
+                        <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ color: 'var(--color-text-secondary)' }}><I.Bell /></div>
+                            <div style={{ flex: 1, fontSize: 13 }}>Contact us & feedback</div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+
+                    <Button block variant="danger" size="lg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                        <I.Logout /> Log Out
+                    </Button>
+
+                    <div style={{ textAlign: 'center', marginTop: 16, fontSize: 10, color: 'var(--color-text-tertiary)' }}>Loan Manage · v1.0.0</div>
+                </div>
+
+                <BottomNav active="settings" />
+            </div>
+        );
+
+        /* ============================================================
+         * INTERACTIVE FLOW SCREENS (for FlowDemo state machine)
+         * ============================================================ */
+
+        const FlowSplash = ({ go }) => (
+            <div onClick={() => go('login')} style={{
+                height: '100%', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center', background: '#fff', cursor: 'pointer',
+            }}>
+                <div style={{
+                    width: 96, height: 96, borderRadius: 24, background: 'var(--color-primary)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 8px 24px rgba(24,144,255,0.32)', marginBottom: 20,
+                }}>
+                    <span style={{ fontSize: 44, color: '#fff', fontWeight: 700 }}>₹</span>
+                </div>
+                <div style={{ fontSize: 24, fontWeight: 700 }}>Loan Manage</div>
+                <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginTop: 6 }}>Your trusted money companion</div>
+                <div style={{ marginTop: 60, display: 'flex', gap: 6 }}>
+                    {[0, 1, 2].map(i => (
+                        <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--color-primary)', opacity: 0.3 + i * 0.25 }} />
+                    ))}
+                </div>
+                <div style={{ position: 'absolute', bottom: 24, fontSize: 10, color: 'var(--color-text-tertiary)' }}>Tap to skip · 1.5s</div>
+            </div>
+        );
+
+        const FlowLogin = ({ go, setToast }) => (
+            <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+                <div style={{
+                    height: 120, background: 'linear-gradient(135deg, #1890FF 0%, #40A9FF 100%)',
+                    borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: 'relative',
+                }}>
+                    <div style={{ position: 'absolute', bottom: -28, right: 24, width: 56, height: 56, borderRadius: 16, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                        <span style={{ fontSize: 28, color: 'var(--color-primary)', fontWeight: 700 }}>₹</span>
+                    </div>
+                </div>
+                <div style={{ padding: '48px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>Welcome back</div>
+                    <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginBottom: 24 }}>Sign in with your mobile number</div>
+                    <Input label="Mobile Number" value="98765 43210" prefix={<span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, color: 'var(--color-text-secondary)' }}><span>+91</span> |</span>} />
+                    <Input label="Verification Code" value="234 891" />
+                    <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 16, marginTop: -4 }}>
+                        Resend available in <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>45s</span>
+                        <span onClick={() => setToast && setToast('Voice call requested')} style={{ marginLeft: 12, color: 'var(--color-primary)', fontWeight: 500, cursor: 'pointer' }}>Use voice call</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                        <div style={{ width: 16, height: 16, borderRadius: 4, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <I.Check style={{ color: '#fff' }} />
+                        </div>
+                        <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                            I agree to the <span style={{ color: 'var(--color-primary)' }}>Privacy Policy</span> and <span style={{ color: 'var(--color-primary)' }}>Terms of Service</span>
+                        </span>
+                    </div>
+                    <div style={{ flex: 1 }} />
+                    <Button onClick={() => go('home')} block size="lg">Log In</Button>
+                </div>
+            </div>
+        );
+
+        const FlowHome = ({ go }) => {
+            const totalIncome = MOCK.contacts.filter(c => c.balance > 0).reduce((s, c) => s + c.balance, 0);
+            const totalExpense = MOCK.contacts.filter(c => c.balance < 0).reduce((s, c) => s + Math.abs(c.balance), 0);
+            const netBalance = totalIncome - totalExpense;
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '12px 16px 16px', background: '#fff', flexShrink: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                            <div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Good morning</div>
+                                <div style={{ fontSize: 17, fontWeight: 700 }}>Hi, Aarav 👋</div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Search /></div>
+                                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Bell /></div>
+                            </div>
+                        </div>
+                        {/* BIG Net Balance Card */}
+                        <div style={{
+                            background: netBalance >= 0
+                                ? 'linear-gradient(135deg, #E6F7FF 0%, #BAE7FF 100%)'
+                                : 'linear-gradient(135deg, #FFF2F0 0%, #FFD6D6 100%)',
+                            borderRadius: 16, padding: '18px 20px', marginBottom: 12,
+                            position: 'relative', overflow: 'hidden',
+                        }}>
+                            <div style={{ position: 'absolute', top: -20, right: -20, width: 100, height: 100, borderRadius: '50%', background: 'rgba(255,255,255,0.4)' }} />
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
+                                <div style={{ fontSize: 11, color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)', fontWeight: 600, letterSpacing: 0.3, textTransform: 'uppercase' }}>
+                                    Net Balance {netBalance >= 0 ? '↗' : '↘'}
+                                </div>
+                                <div style={{ fontSize: 9, padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.6)', color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)', fontWeight: 600 }}>
+                                    {MOCK.contacts.length} contacts
+                                </div>
+                            </div>
+                            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4, letterSpacing: -0.5, color: netBalance >= 0 ? 'var(--color-primary)' : 'var(--color-error)' }} className="font-mono">
+                                {netBalance >= 0 ? '+' : '-'}{formatINR(Math.abs(netBalance))}
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>
+                                {netBalance >= 0 ? 'You will receive overall' : 'You owe overall'} · across {MOCK.contacts.length} contacts
+                            </div>
+                        </div>
+                        <Card p={14}>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                                <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-success-bg)', borderRadius: 10 }}>
+                                    <div style={{ fontSize: 10, color: 'var(--color-success)', fontWeight: 600, marginBottom: 2 }}>↗ Income</div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">{formatINR(totalIncome)}</div>
+                                </div>
+                                <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-error-bg)', borderRadius: 10 }}>
+                                    <div style={{ fontSize: 10, color: 'var(--color-error)', fontWeight: 600, marginBottom: 2 }}>↘ Expense</div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">{formatINR(totalExpense)}</div>
+                                </div>
+                            </div>
+                        </Card>
+                    </div>
+                    <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 130px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                            <div>
+                                <div style={{ fontSize: 13, fontWeight: 600 }}>Recent Transfer Records</div>
+                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Last {MOCK.transactions.length} transactions</div>
+                            </div>
+                            <div onClick={() => go('contact-list')} style={{ fontSize: 11, color: 'var(--color-primary)', cursor: 'pointer' }}>See all</div>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {MOCK.transactions.map(t => {
+                                const c = MOCK.contacts.find(ct => ct.id === t.contactId);
+                                if (!c) return null;
+                                const isLent = t.type === 'lent';
+                                return (
+                                    <div key={t.id} onClick={() => go('contact-detail')} style={{ cursor: 'pointer' }}>
+                                        <Card p={12}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                                <div style={{
+                                                    width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+                                                    background: isLent ? 'var(--color-error-bg)' : 'var(--color-success-bg)',
+                                                    color: isLent ? 'var(--color-error)' : 'var(--color-success)',
+                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                }}>
+                                                    {isLent ? <I.MoneyOut /> : <I.MoneyIn />}
+                                                </div>
+                                                <div style={{ flex: 1, minWidth: 0 }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                            <span style={{ color: 'var(--color-text-tertiary)', fontWeight: 500 }}>{isLent ? 'To' : 'From'} </span>{c.name}
+                                                        </div>
+                                                        <div style={{ fontSize: 13, fontWeight: 700, color: isLent ? 'var(--color-error)' : 'var(--color-success)', flexShrink: 0, marginLeft: 8 }} className="font-mono">
+                                                            {isLent ? '-' : '+'}{formatINR(t.amount).replace('₹ ', '')}
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>{t.date} · {t.time}</div>
+                                                    {t.note && <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 3, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>"{t.note}"</div>}
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    <div style={{ position: 'absolute', bottom: 64, left: 0, right: 0, padding: '0 16px', display: 'flex', gap: 10, justifyContent: 'center' }}>
+                        <Button onClick={() => go('add')} size="lg" style={{ flex: 1, background: 'var(--color-loan)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><I.MoneyOut /> Loan</Button>
+                        <Button onClick={() => go('add')} size="lg" style={{ flex: 1, background: 'var(--color-repay)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><I.MoneyIn /> Repay</Button>
+                    </div>
+                    <BottomNav active="home" onNav={go} />
+                </div>
+            );
+        };
+
+        const FlowHomeEmpty = ({ go }) => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ padding: '12px 16px 16px', background: '#fff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Welcome</div>
+                            <div style={{ fontSize: 17, fontWeight: 700 }}>Hi, Aarav 👋</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Search /></div>
+                            <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Bell /></div>
+                        </div>
+                    </div>
+                </div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center' }}>
+                    <div style={{ width: 120, height: 120, borderRadius: '50%', background: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6" strokeLinecap="round" /></svg>
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>EMPTY YOUR FIRST LOAN</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, maxWidth: 220, marginBottom: 24 }}>
+                        Tap the button below to record your first transaction with friends or family.
+                    </div>
+                    <Button onClick={() => go('add')} size="lg" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><I.Plus /> Add First Transaction</Button>
+                </div>
+                <BottomNav active="home" onNav={go} />
+            </div>
+        );
+
+        const FlowContactList = ({ go, setModal }) => {
+            const onClickDelete = (c, e) => {
+                e.stopPropagation();
+                setModal('contact-delete');
+            };
+
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '12px 16px', background: '#fff' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                            <div>
+                                <div style={{ fontSize: 18, fontWeight: 700 }}>Contact List</div>
+                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>Tap the delete icon to remove a contact</div>
+                            </div>
+                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Search /></div>
+                        </div>
+                    </div>
+                    <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 24px' }}>
+                        {MOCK.contacts.map(c => (
+                            <div
+                                key={c.id}
+                                onClick={() => go('contact-detail')}
+                                style={{ cursor: 'pointer' }}
+                            >
+                                <Card p={12} style={{ marginBottom: 10 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                        <Avatar name={c.name} color={c.color} size={36} />
+                                        <div style={{ flex: 1 }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                <div style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</div>
+                                                <div style={{ fontSize: 13, fontWeight: 700, color: c.balance > 0 ? 'var(--color-success)' : 'var(--color-error)' }} className="font-mono">{formatINR(c.balance)}</div>
+                                            </div>
+                                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 2 }}>Due on {c.due}</div>
+                                            <div style={{ height: 3, background: 'var(--color-background)', borderRadius: 2, marginTop: 6, overflow: 'hidden' }}>
+                                                <div style={{ width: `${c.progress}%`, height: '100%', background: c.balance > 0 ? 'var(--color-success)' : 'var(--color-error)' }} />
+                                            </div>
+                                        </div>
+                                        <div
+                                            onClick={(e) => onClickDelete(c, e)}
+                                            style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--color-error-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                                            title="Delete contact"
+                                        >
+                                            <I.Trash style={{ color: 'var(--color-error)', width: 16, height: 16 }} />
+                                        </div>
+                                    </div>
+                                </Card>
+                            </div>
+                        ))}
+                    </div>
+                    <BottomNav active="contact" onNav={go} />
+                </div>
+            );
+        };
+
+        const FlowContactDetail = ({ go, setModal }) => {
+            const c = MOCK.contacts[0];
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <AppBar title="Detail" left={<div onClick={() => go('home')} style={{ cursor: 'pointer' }}><I.Back /></div>} right={<I.More />} />
+                    <div style={{ padding: '12px 16px', background: '#fff' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                            <Avatar name={c.name} color={c.color} size={56} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700 }}>{c.name}</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                            </div>
+                            <div style={{ padding: '4px 8px', background: 'var(--color-success-bg)', color: 'var(--color-success)', fontSize: 10, fontWeight: 600, borderRadius: 4 }}>In Progress</div>
+                        </div>
+                        <div style={{ padding: '14px 16px', background: 'var(--color-pink-bg)', borderRadius: 12, textAlign: 'center', marginBottom: 10 }}>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Net Balance</div>
+                            <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">+{formatINR(c.balance)}</div>
+                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>Due on {c.due}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-success-bg)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-success)', fontWeight: 600 }}>Income</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-success)' }} className="font-mono">{formatINR(15000)}</div>
+                            </div>
+                            <div style={{ flex: 1, padding: '8px 10px', background: 'var(--color-error-bg)', borderRadius: 10, textAlign: 'center' }}>
+                                <div style={{ fontSize: 9, color: 'var(--color-error)', fontWeight: 600 }}>Expense</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">{formatINR(2500)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 80px' }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: 'var(--color-text-secondary)' }}>Transaction History</div>
+                        {MOCK.transactions.map(t => (
+                            <Card key={t.id} p={12} style={{ marginBottom: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                    <div style={{ width: 32, height: 32, borderRadius: 8, background: t.type === 'lent' ? 'var(--color-error-bg)' : 'var(--color-success-bg)', color: t.type === 'lent' ? 'var(--color-error)' : 'var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        {t.type === 'lent' ? <I.MoneyOut /> : <I.MoneyIn />}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <div style={{ fontSize: 12, fontWeight: 600 }}>{t.type === 'lent' ? 'lent' : 'received'}</div>
+                                            <div style={{ fontSize: 13, fontWeight: 700, color: t.type === 'lent' ? 'var(--color-error)' : 'var(--color-success)' }} className="font-mono">
+                                                {t.type === 'lent' ? '-' : '+'}{formatINR(t.amount).replace('₹ ', '')}
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                                            <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>{t.date} · {t.time}</div>
+                                            <div style={{ display: 'flex', gap: 6 }}>
+                                                <div onClick={() => go('edit')} style={{ width: 24, height: 24, borderRadius: 4, background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><I.Edit style={{ color: 'var(--color-text-secondary)' }} /></div>
+                                                <div onClick={() => setModal('delete-confirm')} style={{ width: 24, height: 24, borderRadius: 4, background: 'var(--color-error-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><I.Trash style={{ color: 'var(--color-error)' }} /></div>
+                                            </div>
+                                        </div>
+                                        {t.note && <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 4, fontStyle: 'italic' }}>{t.note}</div>}
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '10px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)' }}>
+                        <Button onClick={() => go('add')} block size="lg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><I.Plus /> Add Transaction</Button>
+                    </div>
+                </div>
+            );
+        };
+
+        const FlowAdd = ({ go, setModal }) => {
+            const [name, setName] = React.useState('Rahul');
+            const [selected, setSelected] = React.useState(MOCK.contacts[0]);
+            const [focused, setFocused] = React.useState(false);
+            const filtered = name.trim()
+                ? MOCK.contacts.filter(c => c.name.toLowerCase().includes(name.toLowerCase()))
+                : MOCK.contacts;
+            const showDropdown = focused && name.trim().length > 0;
+
+            const highlightMatch = (str) => {
+                const idx = str.toLowerCase().indexOf(name.toLowerCase());
+                if (idx < 0) return str;
+                return <span><span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>{str.slice(0, idx + name.length)}</span>{str.slice(idx + name.length)}</span>;
+            };
+
+            return (
+                <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                    <AppBar title="New Transaction" left={<div onClick={() => go('home')} style={{ cursor: 'pointer' }}><I.Close /></div>} right={<I.More />} />
+                    <div style={{ padding: '12px 16px' }}>
+                        <div style={{ background: 'var(--color-pink-bg)', borderRadius: 12, padding: '20px 16px', textAlign: 'center', marginBottom: 14 }}>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Amount</div>
+                            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}>
+                                <span style={{ fontSize: 18, color: 'var(--color-text-primary)', fontWeight: 600 }}>₹</span>
+                                <span style={{ fontSize: 40, fontWeight: 700, color: 'var(--color-text-primary)' }} className="font-mono">5,000</span>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', background: 'var(--color-background)', borderRadius: 8, padding: 3, marginBottom: 14 }}>
+                            <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', background: '#fff', borderRadius: 6, fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>↗ Paid</div>
+                            <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, color: 'var(--color-text-tertiary)' }}>↘ Received</div>
+                        </div>
+
+                        {/* Name input with live filter dropdown */}
+                        <div style={{ marginBottom: 10, position: 'relative' }}>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 6, fontWeight: 500 }}>Name</div>
+                            <div style={{
+                                display: 'flex', alignItems: 'center', gap: 8,
+                                border: `1px solid ${focused ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                                borderRadius: 8, padding: '8px 12px', background: '#fff',
+                                boxShadow: focused ? '0 0 0 3px rgba(24,144,255,0.12)' : 'none',
+                                transition: 'all 150ms',
+                            }}>
+                                <I.Search style={{ color: 'var(--color-text-tertiary)' }} />
+                                <input
+                                    value={name}
+                                    onChange={e => setName(e.target.value)}
+                                    onFocus={() => setFocused(true)}
+                                    onBlur={() => setTimeout(() => setFocused(false), 150)}
+                                    placeholder="Search or add contact"
+                                    style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, background: 'transparent' }}
+                                />
+                                {name && (
+                                    <div onClick={() => { setName(''); setSelected(null); }} style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--color-background)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                                        <I.Close style={{ width: 12, height: 12, color: 'var(--color-text-tertiary)' }} />
+                                    </div>
+                                )}
+                            </div>
+                            {showDropdown && (
+                                <div style={{
+                                    position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20,
+                                    background: '#fff', border: '1px solid var(--color-divider)',
+                                    borderRadius: 8, marginTop: 4, boxShadow: '0 6px 16px rgba(0,0,0,0.1)',
+                                    overflow: 'hidden',
+                                }}>
+                                    <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', padding: '8px 12px 4px', textTransform: 'uppercase', letterSpacing: 0.3, fontWeight: 600 }}>
+                                        {filtered.length} match{filtered.length === 1 ? '' : 'es'}
+                                    </div>
+                                    {filtered.slice(0, 5).map(c => (
+                                        <div key={c.id}
+                                            onMouseDown={e => e.preventDefault()}
+                                            onClick={() => { setSelected(c); setName(c.name); setFocused(false); }}
+                                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', cursor: 'pointer', background: selected && selected.id === c.id ? 'var(--color-primary-light)' : '#fff' }}
+                                        >
+                                            <Avatar name={c.name} color={c.color} size={28} />
+                                            <div style={{ flex: 1 }}>
+                                                <div style={{ fontSize: 12, fontWeight: 500 }}>{highlightMatch(c.name)}</div>
+                                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                                            </div>
+                                            {selected && selected.id === c.id && <I.Check style={{ color: 'var(--color-primary)' }} />}
+                                        </div>
+                                    ))}
+                                    <div
+                                        onMouseDown={e => e.preventDefault()}
+                                        onClick={() => setFocused(false)}
+                                        style={{ padding: '8px 12px', background: 'var(--color-background)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--color-text-secondary)', cursor: 'pointer' }}
+                                    >
+                                        <I.Plus style={{ color: 'var(--color-primary)', width: 14, height: 14 }} />
+                                        <span>Add new contact <strong>"{name}"</strong></span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <Card p={12} style={{ marginBottom: 10 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <I.Calendar style={{ color: 'var(--color-text-tertiary)' }} />
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Time</div>
+                                    <div style={{ fontSize: 13, fontWeight: 500 }}>15/01/2025 03:30 PM</div>
+                                </div>
+                                <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                            </div>
+                        </Card>
+                        <Card p={12} style={{ marginBottom: 10 }}>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Note (optional)</div>
+                            <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>Festival advance for Diwali</div>
+                        </Card>
+                    </div>
+                    <div style={{ marginTop: 'auto', padding: '12px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)', display: 'flex', gap: 10 }}>
+                        <Button onClick={() => go('home')} block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                        <Button onClick={() => setModal('save-confirm')} block size="lg" style={{ flex: 1.5 }}>Save</Button>
+                    </div>
+                </div>
+            );
+        };
+
+        const FlowEdit = ({ go, setModal }) => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="Edit Transaction" left={<div onClick={() => go('contact-detail')} style={{ cursor: 'pointer' }}><I.Close /></div>} right={<I.More />} />
+                <div style={{ padding: '12px 16px' }}>
+                    <div style={{ background: 'var(--color-pink-bg)', borderRadius: 12, padding: '20px 16px', textAlign: 'center', marginBottom: 14 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Amount</div>
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}>
+                            <span style={{ fontSize: 18, color: 'var(--color-text-primary)', fontWeight: 600 }}>₹</span>
+                            <span style={{ fontSize: 40, fontWeight: 700, color: 'var(--color-text-primary)' }} className="font-mono">5,000</span>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', background: 'var(--color-background)', borderRadius: 8, padding: 3, marginBottom: 14 }}>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', background: '#fff', borderRadius: 6, fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>↗ Paid</div>
+                        <div style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, color: 'var(--color-text-tertiary)' }}>↘ Received</div>
+                    </div>
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <Avatar name="Rahul Sharma" color="#1890FF" size={32} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Name</div>
+                                <div style={{ fontSize: 13, fontWeight: 500 }}>Rahul Sharma</div>
+                            </div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <I.Calendar style={{ color: 'var(--color-text-tertiary)' }} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Time</div>
+                                <div style={{ fontSize: 13, fontWeight: 500 }}>15/01/2025 03:30 PM</div>
+                            </div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+                    <Card p={12} style={{ marginBottom: 10 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Note (optional)</div>
+                        <div style={{ fontSize: 13 }}>Festival advance for Diwali</div>
+                    </Card>
+                </div>
+                <div style={{ marginTop: 'auto', padding: '12px 16px', background: '#fff', borderTop: '1px solid var(--color-divider)', display: 'flex', gap: 10 }}>
+                    <Button onClick={() => go('contact-detail')} block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                    <Button onClick={() => setModal('save-confirm')} block size="lg" style={{ flex: 1.5 }}>Update</Button>
+                </div>
+            </div>
+        );
+
+        const FlowSettings = ({ go, setToast, setModal }) => (
+            <div style={{ height: '100%', background: 'var(--color-background)', display: 'flex', flexDirection: 'column' }}>
+                <AppBar title="Settings" left={<div onClick={() => go('home')} style={{ cursor: 'pointer' }}><I.Back /></div>} />
+                <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px 80px' }}>
+                    <Card p={16} style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #1890FF 0%, #722ED1 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 22, fontWeight: 700 }}>A</div>
+                        <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: 15, fontWeight: 600 }}>Aarav Gupta</div>
+                            <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>+91 98765 43210</div>
+                        </div>
+                        <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                    </Card>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingLeft: 4 }}>Data & Security</div>
+                    <Card p={0} style={{ marginBottom: 12, overflow: 'hidden' }}>
+                        {[
+                            { ic: I.Shield, l: 'Clear Cache', r: '12.4 MB' },
+                            { ic: I.Lock, l: 'Privacy Policy', r: null },
+                            { ic: I.Info, l: 'Terms of Service', r: null },
+                        ].map((item, i, arr) => (
+                            <div key={item.l} style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: i < arr.length - 1 ? '1px solid var(--color-divider)' : 'none' }}>
+                                <div style={{ color: 'var(--color-text-secondary)' }}>{item.ic}</div>
+                                <div style={{ flex: 1, fontSize: 13 }}>{item.l}</div>
+                                {item.r && <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{item.r}</div>}
+                                <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                            </div>
+                        ))}
+                    </Card>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingLeft: 4 }}>Support</div>
+                    <Card p={0} style={{ marginBottom: 12, overflow: 'hidden' }}>
+                        <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ color: 'var(--color-text-secondary)' }}><I.Bell /></div>
+                            <div style={{ flex: 1, fontSize: 13 }}>Contact us & feedback</div>
+                            <I.ChevronRight style={{ color: 'var(--color-text-tertiary)' }} />
+                        </div>
+                    </Card>
+                    <Button onClick={() => setModal('logout-confirm')} block variant="danger" size="lg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><I.Logout /> Log Out</Button>
+                    <div style={{ textAlign: 'center', marginTop: 16, fontSize: 10, color: 'var(--color-text-tertiary)' }}>Loan Manage · v1.0.0</div>
+                </div>
+                <BottomNav active="settings" onNav={go} />
+            </div>
+        );
+
+        /* ============================================================
+         * MODAL OVERLAYS (delete-confirm, save-confirm, login-error)
+         * ============================================================ */
+
+        const FlowDeleteConfirm = ({ setModal, setToast }) => (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', zIndex: 50 }} onClick={() => setModal(null)}>
+                <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: '20px 20px 28px' }}>
+                    <div style={{ width: 36, height: 4, background: 'var(--color-divider)', borderRadius: 2, margin: '0 auto 16px' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--color-error-bg)', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Trash /></div>
+                        <div>
+                            <div style={{ fontSize: 15, fontWeight: 600 }}>Delete this record?</div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>This action cannot be undone</div>
+                        </div>
+                    </div>
+                    <div style={{ padding: 12, background: 'var(--color-background)', borderRadius: 8, marginBottom: 16 }}>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>You lent</div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }} className="font-mono">- ₹ 5,000</div>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 2 }}>to Rahul Sharma · 15/01/2025</div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 10 }}>
+                        <Button onClick={() => setModal(null)} block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                        <Button onClick={() => { setModal(null); setToast('Record deleted · Undo'); }} block variant="danger" size="lg" style={{ flex: 1 }}>Delete</Button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const FlowContactDelete = ({ setModal, setToast }) => {
+            const c = MOCK.contacts[0];
+            return (
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', zIndex: 50 }} onClick={() => setModal(null)}>
+                    <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: '20px 20px 28px' }}>
+                        <div style={{ width: 36, height: 4, background: 'var(--color-divider)', borderRadius: 2, margin: '0 auto 16px' }} />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                            <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--color-error-bg)', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I.Trash /></div>
+                            <div>
+                                <div style={{ fontSize: 15, fontWeight: 600 }}>Delete this contact?</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>This action cannot be undone</div>
+                            </div>
+                        </div>
+                        <div style={{ padding: 12, background: 'var(--color-background)', borderRadius: 8, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <Avatar name={c.name} color={c.color} size={36} />
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</div>
+                                <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)' }}>{c.phone}</div>
+                            </div>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: c.balance > 0 ? 'var(--color-success)' : 'var(--color-error)' }} className="font-mono">{formatINR(c.balance)}</div>
+                        </div>
+                        <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginBottom: 16, lineHeight: 1.5, padding: '0 4px' }}>
+                            All related transaction history will be kept, but this contact will no longer appear in your list.
+                        </div>
+                        <div style={{ display: 'flex', gap: 10 }}>
+                            <Button onClick={() => setModal(null)} block variant="secondary" size="lg" style={{ flex: 1 }}>Cancel</Button>
+                            <Button onClick={() => { setModal(null); setToast('Contact deleted · Undo'); }} block variant="danger" size="lg" style={{ flex: 1 }}>Delete</Button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const FlowLogoutConfirm = ({ setModal, setToast, go }) => (
+            <div onClick={() => setModal(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 50 }}>
+                <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 20, padding: '24px 20px', width: '100%', maxWidth: 300, textAlign: 'center', boxShadow: '0 12px 48px rgba(0,0,0,0.2)' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--color-error-bg)', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                        <I.Logout style={{ width: 28, height: 28 }} />
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Log out of Loan Manage?</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, marginBottom: 20 }}>
+                        You'll need to verify your phone number again to access your data next time.
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <Button onClick={() => { setModal(null); setToast('Logged out'); go('login'); }} block variant="danger" size="lg">Log Out</Button>
+                        <Button onClick={() => setModal(null)} block variant="secondary" size="lg">Cancel</Button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const FlowSaveConfirm = ({ setModal, go }) => (
+            <div onClick={() => { setModal(null); go('home'); }} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32, zIndex: 50 }}>
+                <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, padding: '24px 20px', width: '100%', maxWidth: 280, textAlign: 'center' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--color-success-bg)', color: 'var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                        <I.Check style={{ width: 32, height: 32 }} />
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Saved Successfully</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, marginBottom: 16 }}>
+                        You lent <span style={{ fontWeight: 600, color: 'var(--color-error)' }}>₹ 5,000</span> to Rahul Sharma
+                        <br />Remaining balance: <span style={{ fontWeight: 600, color: 'var(--color-success)' }}>₹ 12,500</span>
+                    </div>
+                    <Button onClick={() => { setModal(null); go('home'); }} block>OK</Button>
+                </div>
+            </div>
+        );
+
+        const FlowPermission = ({ setModal, go }) => (
+            <div onClick={() => setModal(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
+                <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 24, padding: '28px 24px 24px', width: '80%', maxWidth: 320, textAlign: 'center', boxShadow: '0 12px 48px rgba(0,0,0,0.2)' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--color-primary-light)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                        <I.Phone style={{ width: 28, height: 28 }} />
+                    </div>
+                    <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8 }}>Allow SMS Access</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.5, marginBottom: 20 }}>
+                        We need to read your SMS to auto-detect verification codes and protect your account.
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <Button onClick={() => { setModal(null); go('home'); }} block>Allow</Button>
+                        <Button onClick={() => { setModal(null); go('home'); }} block variant="secondary">Not Now</Button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const FlowLoginError = ({ setModal }) => (
+            <div onClick={() => setModal(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 50 }}>
+                <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, padding: '24px 20px', width: '100%', maxWidth: 300, textAlign: 'center' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--color-error-bg)', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" strokeLinecap="round" /></svg>
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Verification code error</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.5, marginBottom: 16 }}>
+                        The code you entered is incorrect or has expired. Please try again.
+                    </div>
+                    <Button onClick={() => setModal(null)} block>Try Again</Button>
+                </div>
+            </div>
+        );
+
+        const Snackbar = ({ text }) => (
+            <div style={{
+                position: 'absolute', bottom: 80, left: 16, right: 16, zIndex: 60,
+                background: '#262626', color: '#fff', padding: '12px 16px',
+                borderRadius: 8, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+            }}>
+                <span>{text}</span>
+                <span style={{ color: '#40A9FF', fontWeight: 600, marginLeft: 12 }}>UNDO</span>
+            </div>
+        );
+
+        /* ============================================================
+         * FLOW DEMO (state machine)
+         * ============================================================ */
+
+        const FLOW_DEFS = {
+            'splash': { name: 'Splash', transitions: { 'Auto (1.5s)': 'login' } },
+            'login': { name: 'Login', transitions: { 'Tap Log In': 'home', 'Wrong code': 'login-error' } },
+            'login-error': { name: 'Login Error', modal: true, transitions: { 'Try Again': null } },
+            'home': { name: 'Home', transitions: { 'Tap contact': 'contact-detail', 'Tap Loan / Repay': 'add', 'Nav → Contact': 'contact-list', 'Nav → Settings': 'settings' } },
+            'home-empty': { name: 'Home (Empty)', transitions: { 'Tap Add First': 'add' } },
+            'contact-list': { name: 'Contact List', transitions: { 'Tap contact': 'contact-detail', 'Tap Continue': 'add', 'Nav → Home': 'home', 'Nav → Settings': 'settings', 'Tap Delete icon': 'contact-delete' } },
+            'contact-detail': { name: 'Contact Detail', transitions: { 'Tap Back': 'home', 'Tap Add Transaction': 'add', 'Tap Edit': 'edit', 'Tap Delete': 'delete-confirm' } },
+            'contact-delete': { name: 'Delete Contact', modal: true, transitions: { 'Tap Delete': null, 'Tap Cancel': null } },
+            'add': { name: 'Add Transaction', transitions: { 'Tap Cancel': 'home', 'Tap Save': 'save-confirm' } },
+            'edit': { name: 'Edit Transaction', transitions: { 'Tap Cancel': 'contact-detail', 'Tap Update': 'save-confirm' } },
+            'save-confirm': { name: 'Save Confirm', modal: true, transitions: { 'Tap OK': 'home' } },
+            'delete-confirm': { name: 'Delete Confirm', modal: true, transitions: { 'Tap Delete': null, 'Tap Cancel': null } },
+            'permission': { name: 'Permission', modal: true, transitions: { 'Tap Allow': 'home', 'Tap Not Now': 'home' } },
+            'settings': { name: 'Settings', transitions: { 'Tap Back': 'home', 'Nav → Home': 'home', 'Tap Log Out': 'logout-confirm' } },
+            'logout-confirm': { name: 'Log Out Confirm', modal: true, transitions: { 'Tap Log Out': 'login', 'Tap Cancel': null } },
+        };
+
+        const FlowDemo = () => {
+            const [screen, setScreen] = useState('splash');
+            const [modal, setModal] = useState(null);
+            const [toast, setToast] = useState(null);
+
+            // Splash auto-advance
+            React.useEffect(() => {
+                if (screen === 'splash' && !modal) {
+                    const t = setTimeout(() => setScreen('login'), 1500);
+                    return () => clearTimeout(t);
+                }
+            }, [screen, modal]);
+
+            // Toast auto-dismiss
+            React.useEffect(() => {
+                if (toast) {
+                    const t = setTimeout(() => setToast(null), 3000);
+                    return () => clearTimeout(t);
+                }
+            }, [toast]);
+
+            const go = (s) => { if (s) { setScreen(s); setModal(null); } };
+            const reset = () => { setScreen('splash'); setModal(null); setToast(null); };
+
+            const renderScreen = () => {
+                const props = { go, setModal, setToast };
+                switch (screen) {
+                    case 'splash': return <FlowSplash {...props} />;
+                    case 'login': return <FlowLogin {...props} />;
+                    case 'home': return <FlowHome {...props} />;
+                    case 'home-empty': return <FlowHomeEmpty {...props} />;
+                    case 'contact-list': return <FlowContactList {...props} />;
+                    case 'contact-detail': return <FlowContactDetail {...props} />;
+                    case 'add': return <FlowAdd {...props} />;
+                    case 'edit': return <FlowEdit {...props} />;
+                    case 'settings': return <FlowSettings {...props} />;
+                    default: return null;
+                }
+            };
+
+            const renderModal = () => {
+                const props = { setModal, setToast, go };
+                switch (modal) {
+                    case 'delete-confirm': return <FlowDeleteConfirm {...props} />;
+                    case 'save-confirm': return <FlowSaveConfirm {...props} />;
+                    case 'permission': return <FlowPermission {...props} />;
+                    case 'login-error': return <FlowLoginError {...props} />;
+                    case 'contact-delete': return <FlowContactDelete {...props} />;
+                    case 'logout-confirm': return <FlowLogoutConfirm {...props} />;
+                    default: return null;
+                }
+            };
+
+            const def = FLOW_DEFS[screen] || {};
+            const modalDef = modal ? FLOW_DEFS[modal] : null;
+
+            return (
+                <div style={{
+                    background: 'linear-gradient(135deg, #F0F5FF 0%, #FFF7E6 100%)',
+                    borderRadius: 24, padding: '32px 24px', marginBottom: 40,
+                    border: '1px solid var(--color-divider)',
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, maxWidth: 1100, margin: '0 auto 24px' }}>
+                        <div>
+                            <div style={{ fontSize: 11, color: 'var(--color-primary)', fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase' }}>Interactive · Click to Navigate</div>
+                            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>Flow Demo · State Machine</div>
+                        </div>
+                        <Button onClick={reset} variant="secondary" size="sm">↻ Reset to Start</Button>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        {/* Phone */}
+                        <div style={{ position: 'relative' }}>
+                            <AndroidFrame width={360} height={760}>
+                                {renderScreen()}
+                                {renderModal()}
+                                {toast && <Snackbar text={toast} />}
+                            </AndroidFrame>
+                            <div style={{ textAlign: 'center', marginTop: 12, fontSize: 12, color: 'var(--color-text-tertiary)' }}>Click buttons, cards, or nav items</div>
+                        </div>
+
+                        {/* State info panel */}
+                        <div style={{ minWidth: 280, maxWidth: 360 }}>
+                            <div style={{ background: '#fff', borderRadius: 16, padding: 20, boxShadow: 'var(--shadow-base)' }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 }}>Current Screen</div>
+                                <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-primary)', marginBottom: 4 }}>{def.name || screen}</div>
+                                {modalDef && <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>+ Modal: <span style={{ color: 'var(--color-warning)' }}>{modalDef.name}</span></div>}
+                                {toast && <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 2 }}>Snackbar: <span style={{ color: 'var(--color-text-primary)' }}>{toast}</span></div>}
+
+                                <div style={{ height: 1, background: 'var(--color-divider)', margin: '14px 0' }} />
+
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 }}>Available Transitions</div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                    {def.transitions && Object.entries(def.transitions).map(([action, target]) => (
+                                        <div key={action} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                                            <div style={{ flex: 1, color: 'var(--color-text-secondary)' }}>{action}</div>
+                                            <div style={{ color: 'var(--color-text-tertiary)' }}>→</div>
+                                            <div style={{ color: target ? 'var(--color-primary)' : 'var(--color-text-tertiary)', fontWeight: 600, minWidth: 100, textAlign: 'right' }}>
+                                                {target ? (FLOW_DEFS[target]?.name || target) : '(close)'}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div style={{ height: 1, background: 'var(--color-divider)', margin: '14px 0' }} />
+
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 }}>Quick Jump</div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                    {Object.entries(FLOW_DEFS).filter(([k]) => !FLOW_DEFS[k].modal).map(([k, d]) => (
+                                        <button key={k} onClick={() => { setScreen(k); setModal(null); }} style={{
+                                            padding: '4px 10px', borderRadius: 999, border: '1px solid var(--color-border)',
+                                            background: k === screen ? 'var(--color-primary)' : '#fff',
+                                            color: k === screen ? '#fff' : 'var(--color-text-primary)',
+                                            fontSize: 11, cursor: 'pointer', fontWeight: k === screen ? 600 : 400,
+                                        }}>{d.name}</button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        /* ============================================================
+         * SCREEN REGISTRY & MAIN APP
+         * ============================================================ */
+        const SCREENS = [
+            { id: 'splash', label: '1. Splash Screen', subtitle: 'F-01 · 1.5s brand show', Comp: ScreenSplash },
+            { id: 'login', label: '2. Login', subtitle: 'F-02 · SMS + Voice OTP', Comp: ScreenLogin },
+            { id: 'permission', label: '3. Permission Request', subtitle: 'Permission · SMS access', Comp: ScreenPermission },
+            { id: 'home', label: '4. Dashboard (Home)', subtitle: 'F-03 · Net Balance big card', Comp: ScreenHome },
+            { id: 'home-empty', label: '5. Dashboard Empty', subtitle: 'Empty state · First launch', Comp: ScreenHomeEmpty },
+            { id: 'contact-list', label: '6. Contact List', subtitle: 'F-06 · Tap delete icon', Comp: ScreenContactList },
+            { id: 'contact-detail', label: '7. Contact Detail', subtitle: 'F-04 · Per-person history', Comp: ScreenContactDetail },
+            { id: 'contact-empty', label: '8. Contact Detail Empty', subtitle: 'Empty state · Profile shown, no history', Comp: ScreenContactEmpty },
+            { id: 'delete-confirm', label: '9. Delete Confirmation', subtitle: 'F-05 · Bottom sheet', Comp: ScreenDeleteConfirm },
+            { id: 'add', label: '10. Add Transaction', subtitle: 'F-07 · Name search with dropdown', Comp: ScreenAddTransaction },
+            { id: 'edit', label: '11. Edit Transaction', subtitle: 'F-08 · Edit existing', Comp: ScreenEditTransaction },
+            { id: 'save-confirm', label: '12. Save Confirmation', subtitle: 'Success modal · After save', Comp: ScreenSaveConfirm },
+            { id: 'login-error', label: '13. Login Error', subtitle: 'Error state · Invalid code', Comp: ScreenLoginError },
+            { id: 'save-error', label: '14. Save Error', subtitle: 'Error state · Save failed', Comp: ScreenSaveError },
+            { id: 'settings', label: '15. Settings', subtitle: 'F-09 · App configuration', Comp: ScreenSettings },
+        ];
+
+        const App = () => {
+            const [highlight, setHighlight] = useState(null);
+            return (
+                <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
+                    {/* Top bar */}
+                    <div style={{
+                        background: '#fff', borderBottom: '1px solid var(--color-divider)',
+                        padding: '20px 32px', position: 'sticky', top: 0, zIndex: 50,
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1400, margin: '0 auto' }}>
+                            <div>
+                                <div style={{ fontSize: 20, fontWeight: 700 }}>Loan Manage · Hi-Fi Prototype</div>
+                                <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 2 }}>
+                                    {SCREENS.length} screens · Android · Indian market · 360 × 760 viewport · ₹ symbol · clickable flow
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Hover screens to highlight</div>
+                                <div style={{
+                                    padding: '4px 10px', background: 'var(--color-primary-light)',
+                                    color: 'var(--color-primary)', borderRadius: 999, fontSize: 11, fontWeight: 600,
+                                }}>PRD v1.0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Flow Demo · Interactive state machine */}
+                    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 32px 0' }}>
+                        <FlowDemo />
+                    </div>
+
+                    {/* Section title for tile overview */}
+                    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px 16px' }}>
+                        <div style={{
+                            display: 'flex', alignItems: 'center', gap: 12,
+                            padding: '16px 0', borderTop: '1px solid var(--color-divider)', marginTop: 24,
+                        }}>
+                            <div style={{ fontSize: 18, fontWeight: 700 }}>Screen Inventory · All 15 Screens</div>
+                            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>Static reference for design review</div>
+                        </div>
+                    </div>
+
+                    {/* Grid */}
+                    <div style={{
+                        maxWidth: 1400, margin: '0 auto', padding: '0 32px 32px',
+                        display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 32,
+                    }}>
+                        {SCREENS.map(({ id, label, subtitle, Comp }) => (
+                            <div
+                                key={id}
+                                onMouseEnter={() => setHighlight(id)}
+                                onMouseLeave={() => setHighlight(null)}
+                                style={{
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center',
+                                    transition: 'transform 200ms',
+                                    transform: highlight === id ? 'translateY(-4px)' : 'none',
+                                }}>
+                                <div style={{
+                                    fontSize: 13, fontWeight: 600, marginBottom: 4,
+                                    color: highlight === id ? 'var(--color-primary)' : 'var(--color-text-primary)',
+                                }}>{label}</div>
+                                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 14, fontStyle: 'italic' }}>{subtitle}</div>
+                                <AndroidFrame>
+                                    <Comp />
+                                </AndroidFrame>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Footer */}
+                    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '24px 32px 48px', borderTop: '1px solid var(--color-divider)' }}>
+                        <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', lineHeight: 1.6 }}>
+                            <strong style={{ color: 'var(--color-text-secondary)' }}>Design notes:</strong>
+                            &nbsp;Design system follows Ant Design + India cultural adaptations (no pure black, no left-hand icons, warm tones, 12dp card radius, 20% icon safe margin).
+                            &nbsp;Currency: Indian Rupees (₹) with lakh/crore grouping (e.g. ₹ 1,00,000). Date format: DD/MM/YYYY. Time: 12h + AM/PM.
+                            &nbsp;All data is mock, India-localized (Hindi/Tamil/Telugu/Bengali/Punjabi names).
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

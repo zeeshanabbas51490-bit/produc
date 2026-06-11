@@ -1,0 +1,15 @@
+UI_Category,Recommended_Pattern,Style_Priority,Color_Mood,Typography_Mood,Key_Effects,Anti_Patterns,Decision_Rules,Severity
+SaaS Dashboard,Card-based Layout,Minimalism + Flat Design,Professional,Clean,Subtle hover transitions,Excessive decoration,"{""prefer"": ""minimalist"", ""avoid"": ""heavy_shadows""}",MEDIUM
+E-commerce,Product Grid,Flat Design + Minimalism,Trust,Readable,Smooth add-to-cart,Cluttered product cards,"{""prefer"": ""clean_images"", ""avoid"": ""auto_play""}",MEDIUM
+Mobile App,Tab Navigation,Material Design + Flat Design,Brand,Friendly,Ripple effects,Hidden navigation,"{""prefer"": ""bottom_tabs"", ""avoid"": ""hamburger_menu""}",HIGH
+Landing Page,Hero + Features + CTA,Minimalism + Glassmorphism,High Contrast,Bold,Parallax scroll,Auto-playing video,"{""prefer"": ""static_hero"", ""avoid"": ""auto_play_video""}",MEDIUM
+Portfolio,Project Showcase,Brutalism + Minimalism,Monochrome,Expressive,None or harsh,Generic templates,"{""prefer"": ""unique"", ""avoid"": ""template_look""}",LOW
+Social Platform,Feed + Interactions,Material Design,Brand,Friendly,Smooth transitions,Infinite scroll without opt-out,"{""prefer"": ""pagination_option"", ""avoid"": ""forced_infinite""}",MEDIUM
+Fintech,Data + Security,Minimalism,Conservative,Professional,Subtle transitions,Playful elements,"{""prefer"": ""trust_signals"", ""avoid"": ""gamification""}",HIGH
+Healthcare,Trust + Booking,Flat Design,Clean,Readable,None,Dark patterns,"{""prefer"": ""accessibility"", ""avoid"": ""dark_patterns""}",HIGH
+Education,Courses + Progress,Flat Design,Engaging,Friendly,Progress animations,Distracting elements,"{""prefer"": ""focused_learning"", ""avoid"": ""distractions""}",MEDIUM
+Travel,Search + Destinations,Minimalism,Inspiring,Clean,Smooth transitions,Cluttered search,"{""prefer"": ""simple_search"", ""avoid"": ""complex_filters""}",MEDIUM
+Food Delivery,Search + Cart,Flat Design,Appetite,Friendly,Smooth animations,Complex checkout,"{""prefer"": ""quick_checkout"", ""avoid"": ""long_forms""}",MEDIUM
+Crypto,Markets + Trade,Dark Mode,Dark,Technical,Real-time updates,Light theme default,"{""prefer"": ""dark_default"", ""avoid"": ""light_default""}",MEDIUM
+Gaming,Library + Community,Dark Mode,Immersive,Expressive,Particle effects,Plain backgrounds,"{""prefer"": ""immersive"", ""avoid"": ""plain""}",LOW
+Real Estate,Search + Listings,Minimalism,Trust,Readable,Smooth transitions,Low-quality images,"{""prefer"": ""high_quality_images"", ""avoid"": ""low_resolution""}",MEDIUM

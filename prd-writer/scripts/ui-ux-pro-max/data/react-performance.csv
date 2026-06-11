@@ -1,0 +1,11 @@
+Category,Issue,Platform,Description,Do,Don't,Code Example Good,Code Example Bad,Severity
+Performance,Unnecessary re-renders,React,"Components re-render unnecessarily causing performance issues",Use React.memo, useMemo, useCallback,Pass props that change frequently,const MemoizedComponent = React.memo(Component);,<Component prop={newObject} />,HIGH
+Performance,Large bundle size,React,"Bundle size is too large affecting load time",Use code splitting and dynamic imports,Import entire libraries,const Component = React.lazy(() => import('./Component'));,import { everything } from 'large-library',HIGH
+Performance,Missing key props,React,"List items without keys cause reconciliation issues",Use stable unique keys,Use index as key,todos.map(todo => <Todo key={todo.id} {...todo} />),todos.map((todo, i) => <Todo key={i} {...todo} />),HIGH
+Performance,Effect dependencies,React,"Missing or incorrect useEffect dependencies",Include all dependencies,Ignore ESLint warnings,useEffect(() => { fetchData(id); }, [id]);,useEffect(() => { fetchData(id); }, []),HIGH
+Performance,Prop drilling,React,"Passing props through many levels of components",Use Context or state management,Pass through every level,const Value = createContext();,<Parent><Child prop={prop}><Grandchild prop={prop}>>,MEDIUM
+Performance,Inline functions,React,"Creating new functions on every render",Use useCallback or define outside,Define in render,const handler = useCallback(() => {}, [deps]);,onClick={() => doSomething()},MEDIUM
+Performance,Expensive computations,React,"Running expensive calculations on every render",Use useMemo for expensive calculations,Calculate in render,const value = useMemo(() => expensiveCalc(data), [data]);,const value = expensiveCalc(data);,MEDIUM
+State,Direct state mutation,React,"Mutating state directly instead of using setState",Use setState or reducer,Mutate state directly,setState(prev => [...prev, newItem]);,state.push(newItem);,HIGH
+State,Stale closures,React,"Using stale values in async operations",Use functional updates or refs,Use state directly,setState(prev => prev + 1);,setTimeout(() => setState(state + 1), 1000);,HIGH
+Architecture,Barrel exports,React,"Barrel exports can cause tree-shaking issues",Import directly from modules,Use index.js re-exports,import { Button } from 'components/Button';,import { Button } from 'components';,MEDIUM

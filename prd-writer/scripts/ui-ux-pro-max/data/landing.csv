@@ -1,0 +1,11 @@
+Pattern Name,Keywords,Section Order,Primary CTA Placement,Color Strategy,Conversion Optimization
+SaaS Landing,"saas,software,subscription,b2b",Hero > Features > Pricing > Testimonials > CTA,Above fold + Bottom,Blue primary with orange CTA,Free trial emphasis + Social proof
+E-commerce Product,"ecommerce,product,shop,store",Hero > Product > Reviews > Related > CTA,Product section + Sticky,Trust colors + Urgency indicators,High-quality images + Reviews
+Mobile App Download,"mobile,app,download,ios,android",Hero > Features > Screenshots > Download,Hero section,Brand colors + Download buttons,App store badges + Screenshots
+Lead Generation,"lead,form,signup,newsletter",Hero > Benefits > Form > Social Proof,Hero form section,High contrast CTA,Minimal form fields + Trust badges
+Portfolio Showcase,"portfolio,creative,work,projects",Hero > Projects > About > Contact,Contact section,Monochrome + Accent,Quality over quantity + Clear contact
+Content/Blog,"blog,article,content,reading",Hero > Featured > Categories > Recent,Sidebar or top,Readable + Subtle CTAs,Content-first + Newsletter signup
+Startup Landing,"startup,launch,new,innovative",Hero > Problem > Solution > Features > CTA,Above fold + Bottom,Modern + Bold,Storytelling + Early access
+Event/Conference,"event,conference,meetup,ticket",Hero > Speakers > Schedule > Register,Hero + Sticky header,Event branding + Urgency,Early bird pricing + Speaker lineup
+Course/Education,"course,learning,education,training",Hero > Curriculum > Instructor > Enroll,Hero + Bottom,Engaging + Progress indicators,Preview content + Money-back guarantee
+Booking/Service,"booking,service,appointment,schedule",Hero > Services > Availability > Book,Hero + Floating,Trust colors + Easy booking,Instant availability + Reviews

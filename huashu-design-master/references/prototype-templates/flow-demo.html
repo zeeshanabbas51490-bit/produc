@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptiCard India · Interactive Flow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #F0F2F5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root { display: flex; align-items: center; justify-content: center; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ============================================================
+   ANT DESIGN v5 + APPLE HIG · UNIFIED DESIGN SYSTEM
+   Source of truth: 03_Design_System.md
+   ============================================================ */
+
+const T = {
+  // Primary 10-step gradient (AntD v5 algorithm) — @primary-1 ~ @primary-10
+  p1:  '#E0F7F0', p2:  '#B0E5D4', p3:  '#7FD3B6', p4:  '#4FC198', p5:  '#2AAF7A',
+  p6:  '#0A6E5C', p7:  '#075A4A', p8:  '#054638', p9:  '#033226', p10: '#011E14',
+  // Functional (AntD v5)
+  success: '#52C41A',
+  warning: '#FAAD14',
+  error:   '#FF4D4F',
+  info:    '#1677FF',
+  // Neutral 13-step (AntD v5)
+  n1:  '#FFFFFF', n2:  '#FAFAFA', n3:  '#F5F5F5', n4:  '#E8E8E8', n5:  '#D9D9D9',
+  n6:  '#BFBFBF', n7:  '#8C8C8C', n8:  '#595959', n9:  '#434343', n10: '#262626',
+  n11: '#1F1F1F', n12: '#141414', n13: '#000000',
+  // Category colors (AntD palette references)
+  catDining:   '#E55934', catFuel:    '#FA8C16', catUtility: '#2F54EB',
+  catGrocery:  '#52C41A', catTravel:  '#722ED1', catOther:   '#8C8C8C',
+  // Brand
+  winning: '#FAAD14', saving: '#52C41A',
+  // Mask
+  mask: 'rgba(0, 0, 0, 0.45)',
+};
+
+const SP = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40 };
+const RD = { none: 0, xs: 2, sm: 4, base: 6, lg: 8, xl: 16, card: 16, button: 20, drawer: 28, modal: 28, circle: '50%' };
+const SH = {
+  1: '0 1px 2px 0 rgba(0,0,0,0.03), 0 1px 6px -1px rgba(0,0,0,0.02)',
+  2: '0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05)',
+  3: '0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05)',
+  4: '0 12px 32px 0 rgba(0,0,0,0.12), 0 6px 12px -6px rgba(0,0,0,0.18), 0 18px 48px 12px rgba(0,0,0,0.08)',
+};
+const FS = { sm: 12, base: 14, lg: 16, xl: 20, h3: 24, h2: 30, h1: 38, d2: 46, d1: 56 };
+const FW = { reg: 400, med: 500, semi: 600, bold: 700 };
+
+/* ============================================================
+   ICON · Material Symbols (Outlined) 24dp
+   Usage: <Icon name="home" />
+   ============================================================ */
+function Icon({ name, size = 24, color = 'currentColor', style = {}, filled = false }) {
+  return (
+    <span
+      className="material-symbols-outlined"
+      style={{
+        fontSize: size,
+        color,
+        lineHeight: 1,
+        fontVariationSettings: `'FILL' ${filled ? 1 : 0}, 'wght' 400, 'GRAD' 0, 'opsz' ${size}`,
+        ...style,
+      }}
+    >
+      {name}
+    </span>
+  );
+}
+
+/* ============================================================
+   ANDROID FRAME · 412×892, punch-hole, status bar, gesture bar
+   ============================================================ */
+const afStyles = {
+  wrapper: {
+    display: 'inline-block', padding: 12, background: '#1A1A1A',
+    borderRadius: 48, boxShadow: '0 0 0 2px #2A2A2A, 0 24px 64px rgba(0,0,0,0.35)',
+    position: 'relative',
+  },
+  screen: {
+    position: 'relative', borderRadius: 38, overflow: 'hidden',
+    background: T.n1, fontFamily: 'Inter, sans-serif',
+  },
+  statusBar: {
+    position: 'absolute', top: 0, left: 0, right: 0, height: 32,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '0 28px', fontSize: 13, fontWeight: FW.semi, zIndex: 20, pointerEvents: 'none',
+  },
+  punchHole: {
+    position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)',
+    width: 14, height: 14, background: '#000', borderRadius: '50%', zIndex: 30,
+  },
+  content: { position: 'absolute', top: 32, left: 0, right: 0, bottom: 24, overflow: 'auto' },
+  navBar: {
+    position: 'absolute', bottom: 0, left: 0, right: 0, height: 24,
+    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10,
+  },
+  homeBar: { width: 108, height: 4, background: 'rgba(0,0,0,0.4)', borderRadius: 999 },
+};
+
+function AndroidFrame({ children, width = 412, height = 892, time = '9:41', battery = 92, darkMode = false }) {
+  const textColor = darkMode ? T.n1 : T.n13;
+  return (
+    <div style={afStyles.wrapper}>
+      <div style={{ ...afStyles.screen, width, height, background: darkMode ? T.n13 : T.n1 }}>
+        <div style={{ ...afStyles.statusBar, color: textColor }}>
+          <span>{time}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor">
+              <rect x="0" y="6" width="2.5" height="4" rx="0.5" />
+              <rect x="4" y="4" width="2.5" height="6" rx="0.5" />
+              <rect x="8" y="2" width="2.5" height="8" rx="0.5" />
+              <rect x="12" y="0" width="2" height="10" rx="0.5" />
+            </svg>
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+              <path d="M7 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+              <path d="M3 6a5 5 0 018 0" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M0.5 3.5a11 11 0 0113 0" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+            </svg>
+            <div style={{ width: 24, height: 11, border: `1.5px solid ${textColor}`, borderRadius: 3, padding: 1, position: 'relative' }}>
+              <div style={{ width: `${battery}%`, height: '100%', background: textColor, borderRadius: 1 }} />
+            </div>
+            <span style={{ fontSize: 11, fontWeight: FW.semi, marginLeft: 1 }}>{battery}%</span>
+          </div>
+        </div>
+        <div style={afStyles.punchHole} />
+        <div style={afStyles.content}>{children}</div>
+        <div style={afStyles.navBar}>
+          <div style={{ ...afStyles.homeBar, background: darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   APP-BAR · 64dp, optional back/title/action
+   ============================================================ */
+function AppBar({ title, subtitle, onBack, action, transparent = false }) {
+  return (
+    <div style={{
+      height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: `0 ${SP.md}px`, background: transparent ? 'transparent' : T.n1,
+      position: 'relative', flexShrink: 0,
+    }}>
+      <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {onBack && (
+          <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, borderRadius: RD.circle, color: T.n10 }}>
+            <Icon name="arrow_back" size={24} />
+          </button>
+        )}
+      </div>
+      <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', textAlign: 'center' }}>
+        <div style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, lineHeight: 1.2 }}>{title}</div>
+        {subtitle && <div style={{ fontSize: FS.xs, color: T.n7, lineHeight: 1.2, marginTop: 2 }}>{subtitle}</div>}
+      </div>
+      <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+        {action}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   BUTTON · AntD 5 types: primary / default / dashed / text / link
+   ============================================================ */
+function Button({ children, onClick, type = 'primary', size = 'md', block = false, disabled = false, style = {}, icon }) {
+  const heights = { sm: 32, md: 40, lg: 56 };
+  const fontSizes = { sm: FS.base, md: FS.base, lg: FS.lg };
+  const padding = { sm: `${SP.xs}px ${SP.sm}px`, md: `${SP.sm}px ${SP.md}px`, lg: `${SP.md}px ${SP.lg}px` };
+
+  const baseStyle = {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: SP.xs,
+    height: heights[size], padding: padding[size], fontSize: fontSizes[size],
+    fontWeight: FW.med, fontFamily: 'Inter, sans-serif',
+    borderRadius: size === 'lg' ? RD.button : RD.base,
+    cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
+    transition: 'all 0.2s ease', border: '1.5px solid transparent', width: block ? '100%' : 'auto',
+  };
+
+  const variants = {
+    primary:   { background: T.p6,  color: T.n1,    border: `1.5px solid ${T.p6}` },
+    default:   { background: T.n1,  color: T.n10,   border: `1.5px solid ${T.n5}` },
+    dashed:    { background: T.n1,  color: T.n10,   border: `1.5px dashed ${T.n5}` },
+    text:      { background: 'transparent', color: T.p6,  border: '1.5px solid transparent' },
+    link:      { background: 'transparent', color: T.p6,  border: '1.5px solid transparent', textDecoration: 'underline', height: 'auto', padding: 0 },
+    ghost:     { background: T.p1,  color: T.p7,    border: `1.5px solid ${T.p1}` },
+  };
+
+  return (
+    <button onClick={disabled ? undefined : onClick} style={{ ...baseStyle, ...variants[type], ...style }} disabled={disabled}>
+      {icon && <Icon name={icon} size={size === 'lg' ? 20 : 18} />}
+      {children}
+    </button>
+  );
+}
+
+/* ============================================================
+   INPUT · AntD outlined, 56dp
+   ============================================================ */
+function Input({ value, onChange, placeholder, type = 'text', prefix, suffix, error, style = {} }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', height: 56, padding: `0 ${SP.md}px`,
+      background: T.n1, border: `1.5px solid ${error ? T.error : T.n5}`, borderRadius: RD.lg,
+      fontSize: FS.lg, color: T.n10, transition: 'border-color 0.2s', ...style,
+    }}>
+      {prefix && <span style={{ marginRight: SP.xs, color: T.n8, display: 'flex' }}>{prefix}</span>}
+      <input
+        type={type} value={value} onChange={onChange} placeholder={placeholder}
+        style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontSize: FS.lg, color: T.n10, fontFamily: 'Inter, sans-serif' }}
+      />
+      {suffix && <span style={{ marginLeft: SP.xs, color: T.n8, display: 'flex' }}>{suffix}</span>}
+    </div>
+  );
+}
+
+/* ============================================================
+   CHECKBOX · AntD square, 16dp visual / 48dp hit area
+   ============================================================ */
+function Checkbox({ checked, onChange, label, style = {} }) {
+  return (
+    <div onClick={onChange} style={{ display: 'flex', alignItems: 'flex-start', gap: SP.sm, cursor: 'pointer', ...style }}>
+      <div style={{
+        width: 20, height: 20, borderRadius: RD.xs, flexShrink: 0, marginTop: 1,
+        background: checked ? T.p6 : 'transparent', border: `1.5px solid ${checked ? T.p6 : T.n5}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        {checked && <Icon name="check" size={16} color={T.n1} />}
+      </div>
+      <span style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5 }}>{label}</span>
+    </div>
+  );
+}
+
+/* ============================================================
+   CARD · AntD 6dp radius + level 1 shadow
+   ============================================================ */
+function Card({ children, style = {}, onClick, hover = false }) {
+  return (
+    <div onClick={onClick} style={{
+      background: T.n1, borderRadius: RD.base, padding: SP.md, boxShadow: SH[1], ...style,
+      cursor: onClick ? 'pointer' : 'default', transition: 'all 0.2s',
+    }}>{children}</div>
+  );
+}
+
+/* ============================================================
+   TAG · 32dp height
+   ============================================================ */
+function Tag({ children, color = T.p6, background, style = {} }) {
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', height: 24, padding: `0 ${SP.sm}px`,
+      background: background || T.n2, color, fontSize: FS.sm, fontWeight: FW.med,
+      borderRadius: RD.sm, ...style,
+    }}>{children}</span>
+  );
+}
+
+/* ============================================================
+   BOTTOM NAV · 80dp with safe area
+   ============================================================ */
+function BottomNav({ currentTab, onTabChange }) {
+  const tabs = [
+    { id: 'home',     label: 'Home',     icon: 'home' },
+    { id: 'optimize', label: 'Optimize', icon: 'bolt' },
+    { id: 'wallet',   label: 'Wallet',   icon: 'account_balance_wallet' },
+  ];
+  return (
+    <div style={{
+      position: 'absolute', bottom: 0, left: 0, right: 0, height: 80,
+      background: T.n1, borderTop: `1px solid ${T.n4}`,
+      display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: `${SP.xs}px ${SP.sm}px`,
+    }}>
+      {tabs.map(tab => {
+        const active = currentTab === tab.id;
+        return (
+          <div key={tab.id} onClick={() => onTabChange(tab.id)} style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+            cursor: 'pointer', padding: `${SP.xs}px ${SP.md}px`, borderRadius: RD.xl,
+            background: active ? T.p1 : 'transparent', transition: 'all 0.2s',
+          }}>
+            <Icon name={tab.icon} size={24} color={active ? T.p6 : T.n7} filled={active} />
+            <span style={{ fontSize: 12, fontWeight: active ? FW.semi : FW.reg, color: active ? T.p6 : T.n7 }}>{tab.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ============================================================
+   PROGRESS RING · 64dp, three states (success/warning/error)
+   ============================================================ */
+function ProgressRing({ percent = 60, size = 64, strokeWidth = 6, label }) {
+  const r = (size - strokeWidth) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c - (percent / 100) * c;
+  const color = percent < 50 ? T.success : percent < 80 ? T.warning : T.error;
+  return (
+    <div style={{ position: 'relative', width: size, height: size }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={T.n4} strokeWidth={strokeWidth} />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={strokeWidth}
+          strokeDasharray={c} strokeDashoffset={offset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.6s ease-out' }} />
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>
+        {label || `${percent}%`}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   SPINNER · indeterminate circular loader (Material 3)
+   ============================================================ */
+function Spinner({ size = 24, color = T.p6, strokeWidth = 3 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ animation: 'spin 0.9s linear infinite' }}>
+      <circle cx="12" cy="12" r="9" fill="none" stroke={T.n4} strokeWidth={strokeWidth} />
+      <path d="M 21 12 A 9 9 0 0 0 12 3" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+    </svg>
+  );
+}
+
+/* ============================================================
+   CATEGORIES · 6 fixed
+   ============================================================ */
+const CATEGORIES = [
+  { id: 'dining',  name: 'Dining',  icon: 'restaurant',         color: T.catDining  },
+  { id: 'fuel',    name: 'Fuel',    icon: 'local_gas_station',  color: T.catFuel    },
+  { id: 'utility', name: 'Utility', icon: 'bolt',               color: T.catUtility },
+  { id: 'grocery', name: 'Grocery', icon: 'shopping_cart',      color: T.catGrocery },
+  { id: 'travel',  name: 'Travel',  icon: 'flight',             color: T.catTravel  },
+  { id: 'other',   name: 'Other',   icon: 'credit_card',        color: T.catOther   },
+];
+
+/* ============================================================
+   PAGE 1 · AU-01 Splash · 1.5s · NO progress ring (HIG Deference)
+   ============================================================ */
+function SplashScreen({ onNext }) {
+  useEffect(() => { const t = setTimeout(onNext, 1500); return () => clearTimeout(t); }, [onNext]);
+  return (
+    <div style={{
+      height: '100%', display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+      background: `linear-gradient(135deg, ${T.p6} 0%, ${T.p8} 100%)`,
+    }}>
+      <div style={{
+        width: 96, height: 96, borderRadius: RD.xl, background: T.n1,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: SH[2], marginBottom: SP.lg,
+      }}>
+        <Icon name="credit_card" size={48} color={T.p6} filled />
+      </div>
+      <h1 style={{ fontSize: FS.h3, fontWeight: FW.bold, color: T.n1, letterSpacing: -0.5 }}>OptiCard</h1>
+      <p style={{ fontSize: FS.base, color: T.n1, opacity: 0.85, marginTop: SP.xs }}>India</p>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 2 · AU-02 Login
+   ============================================================ */
+function LoginPage({ onNext }) {
+  const [phone, setPhone] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const valid = phone.replace(/\D/g, '').length === 10 && agreed;
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar />
+      <div style={{ flex: 1, padding: `${SP.xxl}px ${SP.lg}px ${SP.lg}px`, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginBottom: SP.xxl }}>
+          <h1 style={{ fontSize: FS.h2, fontWeight: FW.bold, color: T.n10, lineHeight: 1.2, marginBottom: SP.sm }}>Welcome to OptiCard.</h1>
+          <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5 }}>Enter your mobile number to continue. We'll send you a 6-digit code to verify it's you.</p>
+        </div>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Mobile Number</label>
+          <div style={{ display: 'flex', gap: SP.xs }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: SP.xxs, height: 56, padding: `0 ${SP.md}px`,
+              background: T.n3, borderRadius: RD.lg, fontSize: FS.lg, fontWeight: FW.med, color: T.n10,
+            }}>
+              <span style={{ fontSize: 20 }}>🇮🇳</span>+91
+            </div>
+            <Input
+              value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98***12345" type="tel"
+              style={{ flex: 1 }} error={phone.length > 0 && phone.replace(/\D/g,'').length !== 10}
+            />
+          </div>
+        </div>
+
+        <Checkbox
+          checked={agreed}
+          onChange={() => setAgreed(!agreed)}
+          label={<span>I agree to the <span style={{ color: T.p6, fontWeight: FW.med }}>Terms of Service</span> and <span style={{ color: T.p6, fontWeight: FW.med }}>Privacy Policy</span></span>}
+        />
+
+        <div style={{ flex: 1 }} />
+        <Button onClick={onNext} disabled={!valid} type="primary" size="lg" block>
+          Send OTP
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 3 · AU-03 OTP
+   ============================================================ */
+function OTPPage({ onNext, onBack }) {
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [timer, setTimer] = useState(60);
+  const refs = useRef([]);
+
+  useEffect(() => {
+    const t = setInterval(() => setTimer(s => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    if (otp.every(d => d !== '')) {
+      setTimeout(onNext, 500);
+    }
+  }, [otp, onNext]);
+
+  const handle = (i, v) => {
+    if (v.length <= 1 && /^\d*$/.test(v)) {
+      const n = [...otp]; n[i] = v; setOtp(n);
+      if (v && i < 5) refs.current[i + 1]?.focus();
+    }
+  };
+
+  const canResend = timer === 0;
+
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar onBack={onBack} title="Verify your number" />
+
+      <div style={{ flex: 1, padding: `${SP.xl}px ${SP.lg}px ${SP.lg}px`, display: 'flex', flexDirection: 'column' }}>
+        <h2 style={{ fontSize: FS.h3, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Enter the 6-digit code</h2>
+        <p style={{ fontSize: FS.base, color: T.p6, marginBottom: SP.xxl }}>+91 98***12345</p>
+
+        <div style={{ display: 'flex', gap: SP.sm, marginBottom: SP.xl, justifyContent: 'center' }}>
+          {otp.map((d, i) => (
+            <input
+              key={i} ref={el => refs.current[i] = el} type="text" maxLength={1} value={d}
+              onChange={(e) => handle(i, e.target.value)}
+              style={{
+                width: 48, height: 56, textAlign: 'center', fontSize: FS.h3, fontWeight: FW.semi,
+                borderRadius: RD.lg, outline: 'none', background: d ? T.p1 : T.n1,
+                border: `1.5px solid ${d ? T.p6 : T.n5}`, color: T.n10, fontFamily: 'Inter, sans-serif',
+                transition: 'all 0.2s',
+              }}
+            />
+          ))}
+        </div>
+
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          {canResend ? (
+            <Button type="primary" size="md" onClick={() => { setTimer(60); setOtp(['','','','','','']); refs.current[0]?.focus(); }}>Resend OTP</Button>
+          ) : (
+            <p style={{ fontSize: FS.base, color: T.n7 }}>Resend in <span style={{ fontWeight: FW.semi, color: T.p6 }}>0:{String(timer).padStart(2,'0')}</span></p>
+          )}
+          <p style={{ fontSize: FS.base, marginTop: SP.md }}>
+            <span
+              onClick={() => { setTimer(60); setOtp(['','','','','','']); refs.current[0]?.focus(); }}
+              style={{ color: T.p6, cursor: 'pointer', textDecoration: 'underline', fontWeight: FW.med }}
+              title="Send OTP via voice call and restart the 60s timer"
+            >Use voice call</span>
+          </p>
+        </div>
+
+        <div style={{ flex: 1 }} />
+        <Button type="text" block onClick={onBack} style={{ color: T.n7 }}>Change number</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 4 · PE-01 SMS Permission (single, system-style)
+   ============================================================ */
+function PermissionSMS({ onNext, onSkip }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: T.mask, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: SP.lg, zIndex: 100 }}>
+      <div style={{ width: '100%', maxWidth: 360, background: T.n1, borderRadius: RD.modal, padding: SP.xl, boxShadow: SH[4] }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: RD.circle, background: T.p1,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', margin: `0 auto ${SP.md}px`,
+          }}>
+            <Icon name="sms" size={32} color={T.p6} />
+          </div>
+          <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>SMS Permission</h2>
+          <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.6, marginBottom: SP.lg }}>
+            Auto-fill your OTP code so you don't have to switch to Messages and back.
+          </p>
+          <ul style={{ textAlign: 'left', fontSize: FS.sm, color: T.n7, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: SP.xs }}>
+            <li style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}><Icon name="check" size={16} color={T.success} /> We never read your other messages</li>
+            <li style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}><Icon name="check" size={16} color={T.success} /> We never store your SMS</li>
+            <li style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}><Icon name="check" size={16} color={T.success} /> You can revoke anytime in Settings</li>
+          </ul>
+        </div>
+        <div style={{ display: 'flex', gap: SP.sm }}>
+          <Button type="default" size="lg" block onClick={onSkip}>Not now</Button>
+          <Button type="primary" size="lg" block onClick={onNext}>Allow</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 5 · PE-02 Multi-permission Sheet
+   ============================================================ */
+function PermissionMulti({ onNext, onSkip }) {
+  const perms = [
+    { icon: 'phone_in_talk',     title: 'Phone',           desc: 'Verify your account',          required: true  },
+    { icon: 'smartphone',        title: 'Device',          desc: 'Identify your device',         required: true  },
+    { icon: 'photo_camera',      title: 'Camera',          desc: 'Scan credit card (V1.x)',      required: false },
+    { icon: 'apps',              title: 'Installed Apps',  desc: 'Recommend scenarios',          required: false },
+    { icon: 'person',            title: 'Personal Info',   desc: 'Your name and email',          required: true  },
+  ];
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: T.mask, display: 'flex', alignItems: 'flex-end', zIndex: 100 }}>
+      <div style={{ width: '100%', background: T.n1, borderRadius: `${RD.drawer}px ${RD.drawer}px 0 0`, padding: `${SP.sm}px ${SP.lg}px ${SP.xl}px`, maxHeight: '85%' }}>
+        <div style={{ width: 40, height: 4, background: T.n5, borderRadius: 999, margin: `0 auto ${SP.lg}px` }} />
+        <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Help us protect your data</h2>
+        <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5, marginBottom: SP.xl }}>
+          We need a few permissions to give you the best experience. Required permissions are essential; optional ones unlock extra features.
+        </p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.sm, marginBottom: SP.lg }}>
+          {perms.map((p, i) => (
+            <div key={i} style={{
+              display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+              background: T.n2, borderRadius: RD.lg,
+            }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: RD.lg, background: T.n1,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}>
+                <Icon name={p.icon} size={20} color={T.p6} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{p.title}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{p.desc}</div>
+              </div>
+              <Tag color={p.required ? T.error : T.n7} background={p.required ? '#FFF1F0' : T.n2}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{
+                    width: 6, height: 6, borderRadius: '50%',
+                    background: p.required ? T.error : 'transparent',
+                    border: `1.5px solid ${p.required ? T.error : T.n6}`,
+                  }} />
+                  {p.required ? 'Required' : 'Optional'}
+                </span>
+              </Tag>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs, padding: `${SP.sm}px 0`, marginBottom: SP.md }}>
+          <Icon name="lock" size={18} color={T.p6} />
+          <span style={{ fontSize: FS.base, color: T.p6, fontWeight: FW.med, cursor: 'pointer' }}>Read our data security statement</span>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.sm }}>
+          <Button type="primary" size="lg" block onClick={onNext}>Continue</Button>
+          <Button type="text" block onClick={onSkip} style={{ color: T.n7 }}>Skip optional</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 6 · PE-03 Data Security Statement
+   ============================================================ */
+function DataSecurity({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="How we protect your data" onBack={onBack} />
+      <div style={{ flex: 1, padding: `${SP.lg}px ${SP.lg}px ${SP.xl}px`, overflow: 'auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xxl }}>
+          <div style={{
+            width: 80, height: 80, borderRadius: RD.circle, background: T.p1,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md,
+          }}>
+            <Icon name="lock" size={40} color={T.p6} />
+          </div>
+          <h2 style={{ fontSize: FS.h3, fontWeight: FW.semi, color: T.n10 }}>Your data stays yours.</h2>
+        </div>
+        {[
+          { n: 1, t: 'We collect only what we need', d: 'Card metadata, rule parameters, and your spending categories. Nothing more.' },
+          { n: 2, t: 'We never sell your data',       d: 'No affiliates, no marketing brokers, no third-party sales — period.' },
+          { n: 3, t: 'You can revoke anytime',       d: 'Settings → Clear Cache, or delete your account from your phone.' },
+          { n: 4, t: 'Encrypted in transit & rest',  d: 'TLS 1.3 in transit; AES-256 at rest. No plain-text storage on device.' },
+        ].map(s => (
+          <div key={s.n} style={{ display: 'flex', gap: SP.md, marginBottom: SP.lg }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: RD.circle, background: T.p1,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              fontSize: FS.base, fontWeight: FW.semi, color: T.p6,
+            }}>{s.n}</div>
+            <div>
+              <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xxs }}>{s.t}</h3>
+              <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5 }}>{s.d}</p>
+            </div>
+          </div>
+        ))}
+        <div style={{ height: SP.xl }} />
+        <Button type="primary" size="lg" block onClick={onBack}>Got it</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 6.5 · OP-08 Reward Preference Selection 【v1.2 新增】
+   - 4 互斥选项：Travel / Vouchers / Cashback / Balanced
+   - 默认高亮 Balanced (D)
+   - Continue 必选 1 项才可点
+   ============================================================ */
+function RewardPreferencePage({ onNext, onSkip, source = 'onboarding' }) {
+  const PREFERENCES = [
+    {
+      code: 'TRAVEL',
+      letter: 'A',
+      icon: 'flight_takeoff',
+      iconColor: '#722ED1',
+      title: 'Travel & Miles',
+      persona: 'Travel enthusiast',
+      quote: 'I want to earn points for flights, hotels, or airline miles.',
+      bestFor: 'Frequent travelers, business trips, Taj / Marriott',
+      example: '₹4,500 Dining → HDFC Infinia 10x = 1,500 RP = ₹1,500',
+      mathTag: '1 RP = ₹1.00',
+    },
+    {
+      code: 'VOUCHER',
+      letter: 'B',
+      icon: 'shopping_bag',
+      iconColor: '#E55934',
+      title: 'Vouchers & Shopping',
+      persona: 'Online shopper',
+      quote: 'I prefer Amazon, Myntra, Zomato vouchers or gift cards.',
+      bestFor: 'Online shoppers, families, frequent e-commerce buyers',
+      example: '₹4,500 Dining → 1,500 RP = ₹900 in Amazon vouchers',
+      mathTag: '1 RP = ₹0.50–1.00',
+    },
+    {
+      code: 'CASHBACK',
+      letter: 'C',
+      icon: 'payments',
+      iconColor: '#52C41A',
+      title: 'Cashback & Statement',
+      persona: 'Simplicity lover',
+      quote: 'Just deduct it from my bill, no portals or transfers.',
+      bestFor: 'Simplicity lovers, cash flow preference',
+      example: '₹4,500 Dining → 1,500 RP = ₹450 statement credit',
+      mathTag: '1 RP = ₹0.20–0.30',
+    },
+    {
+      code: 'BALANCED',
+      letter: 'D',
+      icon: 'balance',
+      iconColor: '#0A6E5C',
+      title: 'Balanced / Auto',
+      persona: 'Let us decide',
+      quote: "I might redeem anything, or I haven't decided yet.",
+      bestFor: 'New users, undecided, mixed consumption',
+      example: 'Math expectation: 60% Cash + 30% Voucher + 10% Travel',
+      mathTag: 'Weighted = 0.6×C + 0.3×B + 0.1×A',
+    },
+  ];
+
+  const [selected, setSelected] = useState('BALANCED');
+  const [saving, setSaving] = useState(false);
+
+  const handleContinue = () => {
+    if (!selected || saving) return;
+    setSaving(true);
+    setTimeout(() => { setSaving(false); onNext && onNext(selected); }, 600);
+  };
+
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      {/* Top bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `${SP.md}px ${SP.lg}px` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+          <div style={{ width: 32, height: 32, borderRadius: RD.sm, background: `linear-gradient(135deg, ${T.p5}, ${T.p7})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: SH[1] }}>
+            <Icon name="credit_card" size={18} color={T.n1} />
+          </div>
+          <span style={{ fontSize: FS.lg, fontWeight: FW.bold, color: T.n10, letterSpacing: -0.3 }}>OptiCard</span>
+        </div>
+        {source === 'onboarding' && onSkip && (
+          <button onClick={onSkip} style={{ background: 'none', border: 'none', color: T.n7, fontSize: FS.base, fontWeight: FW.med, cursor: 'pointer', padding: `${SP.xs}px ${SP.sm}px`, fontFamily: 'Inter, sans-serif' }}>
+            Skip
+          </button>
+        )}
+      </div>
+
+      <div style={{ flex: 1, overflow: 'auto', padding: `0 ${SP.lg}px` }}>
+        {/* Headline */}
+        <h1 style={{ fontSize: 28, fontWeight: FW.bold, color: T.n10, lineHeight: 1.2, marginTop: SP.md, marginBottom: SP.sm, letterSpacing: -0.5 }}>
+          How do you want<br />to optimize?
+        </h1>
+        <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5, marginBottom: SP.xl }}>
+          Pick one. We'll use it to show your best card and savings on every swipe.
+        </p>
+
+        {/* 4 preference cards */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.md, marginBottom: SP.lg }}>
+          {PREFERENCES.map((p) => {
+            const isSelected = selected === p.code;
+            const isDefault = p.code === 'BALANCED';
+            return (
+              <div
+                key={p.code}
+                onClick={() => setSelected(p.code)}
+                style={{
+                  position: 'relative',
+                  padding: SP.lg,
+                  borderRadius: RD.card,
+                  background: T.n1,
+                  border: `2px solid ${isSelected ? T.p6 : T.n4}`,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: isSelected ? SH[2] : SH[1],
+                  transform: isSelected ? 'scale(1.01)' : 'scale(1)',
+                }}
+              >
+                {/* Default badge */}
+                {isDefault && (
+                  <div style={{
+                    position: 'absolute', top: -10, right: SP.md,
+                    background: T.p6, color: T.n1,
+                    padding: `2px ${SP.sm}px`, borderRadius: 999,
+                    fontSize: FS.sm, fontWeight: FW.semi,
+                  }}>
+                    Default
+                  </div>
+                )}
+
+                {/* Header row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.sm }}>
+                  <div style={{
+                    width: 44, height: 44, borderRadius: RD.lg,
+                    background: `${p.iconColor}15`, color: p.iconColor,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <Icon name={p.icon} size={24} color={p.iconColor} filled={isSelected} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: SP.xs }}>
+                      <span style={{ fontSize: FS.sm, color: T.p6, fontWeight: FW.bold }}>{p.letter}.</span>
+                      <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>{p.title}</h3>
+                    </div>
+                    <p style={{ fontSize: FS.sm, color: T.n7, fontStyle: 'italic', marginTop: 2 }}>"{p.quote}"</p>
+                  </div>
+                </div>
+
+                {/* Details */}
+                <div style={{ paddingLeft: 60 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs, marginBottom: 4 }}>
+                    <Icon name="check_circle" size={14} color={T.success} />
+                    <span style={{ fontSize: FS.sm, color: T.n8 }}>{p.bestFor}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: SP.xs, marginBottom: 6 }}>
+                    <Icon name="calculate" size={14} color={T.info} style={{ marginTop: 2 }} />
+                    <span style={{ fontSize: FS.sm, color: T.n8, lineHeight: 1.4 }}>{p.example}</span>
+                  </div>
+                  <div style={{
+                    display: 'inline-block',
+                    background: T.n2, padding: `2px ${SP.xs}px`,
+                    borderRadius: RD.xs, marginTop: 4,
+                    fontSize: FS.sm, color: T.n7, fontFamily: 'monospace',
+                  }}>
+                    {p.mathTag}
+                  </div>
+                </div>
+
+                {/* Radio indicator (bottom-right) */}
+                <div style={{ position: 'absolute', bottom: SP.md, right: SP.md, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div style={{
+                    width: 18, height: 18, borderRadius: '50%',
+                    border: `2px solid ${isSelected ? T.p6 : T.n5}`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: isSelected ? T.p6 : T.n1,
+                  }}>
+                    {isSelected && <div style={{ width: 8, height: 8, borderRadius: '50%', background: T.n1 }} />}
+                  </div>
+                  <span style={{ fontSize: FS.sm, color: isSelected ? T.p6 : T.n6, fontWeight: FW.med }}>
+                    {isSelected ? 'Selected' : 'Tap to pick'}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom hint */}
+        <p style={{ fontSize: FS.sm, color: T.n7, textAlign: 'center', marginTop: SP.md, marginBottom: SP.sm, lineHeight: 1.4 }}>
+          <Icon name="info" size={14} color={T.n7} /> You can change this anytime in Settings.
+        </p>
+      </div>
+
+      {/* Sticky bottom CTA */}
+      <div style={{
+        padding: SP.lg,
+        borderTop: `1px solid ${T.n3}`,
+        background: T.n1,
+        boxShadow: '0 -2px 8px rgba(0,0,0,0.04)',
+      }}>
+        <Button
+          type="primary"
+          size="lg"
+          block
+          disabled={!selected || saving}
+          onClick={handleContinue}
+          icon={saving ? <Spinner size={18} color={T.n1} /> : null}
+        >
+          {saving ? 'Saving…' : `Continue with ${selected.charAt(0) + selected.slice(1).toLowerCase()}`}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 7 · HM-01 Home Dashboard
+   ============================================================ */
+function HomeDashboard({ onTabChange, onAddCard, onOpenRecap, onOpenSettings, onViewActivity, onViewDetail, onOptimize, hasCards = true }) {
+  if (!hasCards) return <HomeEmpty onAddCard={onAddCard} onTabChange={onTabChange} />;
+  const QUICK_ACTIONS = [
+    { icon: 'bolt',                label: 'Optimize', color: T.p6,        action: onOptimize       },
+    { icon: 'add_card',            label: 'Add Card', color: T.info,      action: onAddCard        },
+    { icon: 'receipt_long',        label: 'Activity', color: T.catTravel, action: onViewActivity   },
+    { icon: 'query_stats',         label: 'Recap',    color: T.winning,   action: onOpenRecap      },
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n3, position: 'relative' }}>
+      <div style={{ background: `linear-gradient(180deg, ${T.p6} 0%, ${T.p7} 100%)`, padding: `${SP.lg}px ${SP.lg}px ${SP.xl}px` }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: SP.lg }}>
+          <div>
+            <p style={{ fontSize: FS.sm, color: T.n1, opacity: 0.85 }}>Good evening</p>
+            <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n1, marginTop: 2 }}>Rajesh</h2>
+          </div>
+          <div onClick={onOpenSettings} style={{ width: 40, height: 40, borderRadius: RD.circle, background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <Icon name="settings" size={20} color={T.n1} />
+          </div>
+        </div>
+
+        <div onClick={onOpenRecap} style={{
+          background: T.n1, borderRadius: RD.lg, padding: SP.lg, boxShadow: SH[2], cursor: 'pointer',
+        }}>
+          <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xxs }}>This month you've saved</p>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: SP.xs }}>
+            <h1 style={{ fontSize: FS.d2, fontWeight: FW.bold, color: T.winning, lineHeight: 1, letterSpacing: -1 }}>₹3,420</h1>
+            <Icon name="celebration" size={28} color={T.winning} />
+          </div>
+          <p style={{ fontSize: FS.sm, color: T.n7, marginTop: SP.xs }}>Tap to view full recap →</p>
+        </div>
+      </div>
+
+      <div style={{ padding: SP.lg, paddingBottom: 120 }}>
+        {/* Cap warnings — tap goes to WL-02 card detail (PRD) */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Cap warnings</h3>
+        <Card onClick={onViewDetail} style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.lg, cursor: 'pointer' }}>
+          <ProgressRing percent={85} size={56} strokeWidth={6} label="85%" />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>HDFC Infinia · Dining</div>
+            <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>₹4,250 / ₹5,000 monthly cap used</div>
+          </div>
+          <Icon name="chevron_right" size={20} color={T.n6} />
+        </Card>
+
+        {/* Quick actions */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Quick actions</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: SP.sm, marginBottom: SP.lg }}>
+          {QUICK_ACTIONS.map((a, i) => (
+            <div key={i} onClick={a.action} style={{
+              background: T.n1, borderRadius: RD.lg, padding: `${SP.md}px ${SP.xs}px`,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: SP.xs,
+              boxShadow: SH[1], cursor: 'pointer',
+            }}>
+              <div style={{ width: 40, height: 40, borderRadius: RD.lg, background: `${a.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={a.icon} size={22} color={a.color} />
+              </div>
+              <span style={{ fontSize: 12, fontWeight: FW.med, color: T.n8 }}>{a.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Recent activity */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Recent activity</h3>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
+          {[
+            { merchant: 'Swiggy',     amount: '₹450',  card: 'HDFC Infinia',       reward: '+₹22',  time: '2h',  cat: 'dining'  },
+            { merchant: 'Amazon Pay', amount: '₹2,499', card: 'ICICI Amazon Pay', reward: '+₹74',  time: '5h',  cat: 'other'  },
+            { merchant: 'BPCL Pump',  amount: '₹3,200', card: 'Axis IndianOil',   reward: '+₹160', time: '1d',  cat: 'fuel'   },
+          ].map((tx, i, arr) => (
+            <div key={i} style={{
+              display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+              borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+            }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: RD.lg, background: T.n3,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Icon name={CATEGORIES.find(c => c.id === tx.cat)?.icon || 'receipt'} size={20} color={CATEGORIES.find(c => c.id === tx.cat)?.color || T.n6} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{tx.merchant}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{tx.card} · {tx.time}</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{tx.amount}</div>
+                <div style={{ fontSize: FS.sm, color: T.success, fontWeight: FW.med, marginTop: 2 }}>{tx.reward}</div>
+              </div>
+            </div>
+          ))}
+        </Card>
+      </div>
+
+      <BottomNav currentTab="home" onTabChange={onTabChange} />
+    </div>
+  );
+}
+
+function HomeEmpty({ onAddCard, onTabChange }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, position: 'relative' }}>
+      <div style={{ background: `linear-gradient(180deg, ${T.p6} 0%, ${T.p7} 100%)`, height: 180, padding: SP.lg, borderRadius: `0 0 ${RD.xl}px ${RD.xl}px` }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <p style={{ fontSize: FS.sm, color: T.n1, opacity: 0.85 }}>Good evening</p>
+            <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n1, marginTop: 2 }}>Rajesh</h2>
+          </div>
+          <div style={{ width: 40, height: 40, borderRadius: RD.circle, background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="settings" size={20} color={T.n1} />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: `${SP.xxxl}px ${SP.lg}px`, textAlign: 'center' }}>
+        <div style={{
+          width: 96, height: 96, borderRadius: RD.xl, background: T.p1,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.lg,
+        }}>
+          <Icon name="credit_card" size={48} color={T.p6} />
+        </div>
+        <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>No cards yet</h2>
+        <p style={{ fontSize: FS.base, color: T.n8, marginBottom: SP.xl, lineHeight: 1.5 }}>Add your first credit card to start optimizing rewards.</p>
+        <Button type="primary" size="lg" onClick={onAddCard} icon="add">Add your first card</Button>
+      </div>
+
+      <BottomNav currentTab="home" onTabChange={onTabChange} />
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 8 · WL-03 Card Search
+   ============================================================ */
+function CardSearch({ onSelect, onBack, onAddCustom }) {
+  const [q, setQ] = useState('');
+  const seed = [
+    { name: 'HDFC Infinia',        bank: 'HDFC',   color: '#004C8C' },
+    { name: 'ICICI Amazon Pay',    bank: 'ICICI',  color: '#F58220' },
+    { name: 'Axis Magnus',         bank: 'Axis',   color: '#97144D' },
+    { name: 'SBI Cashback',        bank: 'SBI',    color: '#1E3A8A' },
+    { name: 'Amex Platinum Travel',bank: 'Amex',   color: '#006FCF' },
+    { name: 'Axis IndianOil',      bank: 'Axis',   color: '#1A2857' },
+  ];
+  const filtered = seed.filter(c => (c.name + c.bank).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Add Card" onBack={onBack} />
+      <div style={{ padding: `0 ${SP.lg}px ${SP.lg}px` }}>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bank or card name" prefix={<Icon name="search" size={20} color={T.n7} />} />
+      </div>
+      <div style={{ flex: 1, padding: `0 ${SP.lg}px ${SP.lg}px`, overflow: 'auto' }}>
+        {filtered.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: SP.xxxl, color: T.n7 }}>
+            <Icon name="search_off" size={48} color={T.n5} />
+            <p style={{ marginTop: SP.md, fontSize: FS.base }}>No matching cards in our seed library</p>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: SP.sm }}>
+            {filtered.map((c, i) => (
+              <div key={i} onClick={() => onSelect(c)} style={{
+                display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+                background: T.n1, border: `1px solid ${T.n4}`, borderRadius: RD.lg, cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}>
+                <div style={{
+                  width: 56, height: 36, background: c.color, borderRadius: RD.sm,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: T.n1, fontSize: FS.sm, fontWeight: FW.bold,
+                }}>{c.bank.slice(0, 2).toUpperCase()}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{c.name}</div>
+                  <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{c.bank} Bank</div>
+                </div>
+                <Icon name="add" size={20} color={T.p6} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Custom card entry — always visible at the bottom, lets users add a card not in the seed library */}
+        <div style={{ marginTop: SP.xl, padding: `${SP.lg}px`, background: T.p1, borderRadius: RD.lg, border: `1.5px dashed ${T.p4}` }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: SP.md }}>
+            <div style={{ width: 40, height: 40, borderRadius: RD.lg, background: T.p6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name="edit_note" size={20} color={T.n1} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <h3 style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: 2 }}>Can't find your card?</h3>
+              <p style={{ fontSize: FS.sm, color: T.n7, lineHeight: 1.5, marginBottom: SP.md }}>Add it manually and set your own reward rules &amp; caps.</p>
+              <Button type="primary" size="md" onClick={onAddCustom} icon="add" style={{ width: '100%' }}>Add custom card</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 9 · WL-04 Card Form
+   ============================================================ */
+function CardForm({ card, onSave, onBack }) {
+  const [last4, setLast4] = useState('');
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Card Details" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <div style={{
+          background: `linear-gradient(135deg, ${card.color} 0%, ${card.color}DD 100%)`,
+          borderRadius: RD.card, padding: SP.xl, color: T.n1,
+          marginBottom: SP.xl, position: 'relative', boxShadow: SH[2],
+        }}>
+          <div style={{ fontSize: FS.sm, opacity: 0.85, marginBottom: SP.lg }}>{card.bank}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs, marginBottom: SP.xl }}>
+            <Icon name="contactless" size={20} color={T.n1} />
+            <Icon name="credit_card" size={20} color={T.n1} />
+          </div>
+          <div style={{ fontSize: FS.lg, fontWeight: FW.semi, letterSpacing: 2, marginBottom: SP.lg }}>{card.name}</div>
+          <div style={{ fontSize: FS.xl, fontWeight: FW.med, letterSpacing: 4, fontFeatureSettings: '"tnum"' }}>
+            •••• •••• •••• {last4 || '••••'}
+          </div>
+        </div>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Last 4 digits</label>
+          <Input value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="1234" type="tel" />
+        </div>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Billing date (1–28)</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: SP.xs }}>
+            {[5, 10, 15, 20, 25, 28].map(d => (
+              <div key={d} style={{
+                height: 40, borderRadius: RD.base, background: T.p1, color: T.p7,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: FS.base, fontWeight: FW.med, cursor: 'pointer',
+              }}>{d}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: SP.lg, borderTop: `1px solid ${T.n4}` }}>
+        <Button type="primary" size="lg" block onClick={onSave} disabled={last4.length !== 4}>Save card</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 9b · WL-09 Custom Card Form
+   · lets users add a card that is not in the seed library
+   · users set their own reward rules and caps
+   ============================================================ */
+function CustomCardForm({ onSave, onBack }) {
+  const PRESET_COLORS = ['#004C8C', '#97144D', '#F58220', '#1A2857', '#006FCF', '#0E7C66', '#5A2A82', '#262626'];
+  const RULE_CATEGORIES = [
+    { id: 'dining',  label: 'Dining',    icon: 'restaurant',        defaultMultiplier: 5  },
+    { id: 'fuel',    label: 'Fuel',      icon: 'local_gas_station', defaultMultiplier: 4  },
+    { id: 'grocery', label: 'Grocery',   icon: 'shopping_cart',     defaultMultiplier: 3  },
+    { id: 'utility', label: 'Utility',   icon: 'bolt',              defaultMultiplier: 2  },
+    { id: 'travel',  label: 'Travel',    icon: 'flight',            defaultMultiplier: 6  },
+    { id: 'other',   label: 'Other',     icon: 'shopping_bag',      defaultMultiplier: 1  },
+  ];
+  const [name,      setName]      = useState('');
+  const [bank,      setBank]      = useState('');
+  const [last4,     setLast4]     = useState('');
+  const [color,     setColor]     = useState(PRESET_COLORS[0]);
+  const [baseRate,  setBaseRate]  = useState('1'); // points per ₹100
+  const [multipliers, setMultipliers] = useState(() => Object.fromEntries(RULE_CATEGORIES.map(c => [c.id, c.defaultMultiplier])));
+  const [monthlyCap, setMonthlyCap] = useState('');
+  const [rewardCap,  setRewardCap]  = useState('');
+  const [annualFee,  setAnnualFee]  = useState('');
+  const [waiverMin,  setWaiverMin]  = useState('');
+  const [step,       setStep]      = useState(1); // 1 = basic, 2 = rules, 3 = caps
+  const [submitting, setSubmitting] = useState(false);
+
+  const valid = name.trim().length >= 2 && bank.trim().length >= 1;
+
+  const handleSave = () => {
+    setSubmitting(true);
+    setTimeout(() => { setSubmitting(false); onSave && onSave(); }, 700);
+  };
+
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Custom Card" subtitle={`Step ${step} of 3`} onBack={onBack} />
+      {/* Progress bar */}
+      <div style={{ display: 'flex', gap: 4, padding: `0 ${SP.lg}px ${SP.md}px` }}>
+        {[1,2,3].map(n => (
+          <div key={n} style={{ flex: 1, height: 4, borderRadius: 999, background: n <= step ? T.p6 : T.n4, transition: 'background 0.3s' }} />
+        ))}
+      </div>
+
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+
+        {/* ============ STEP 1: Basic info ============ */}
+        {step === 1 && (
+          <div>
+            {/* Preview */}
+            <div style={{ height: 180, marginBottom: SP.xl, borderRadius: RD.card, padding: SP.lg, color: T.n1, position: 'relative', background: `linear-gradient(135deg, ${color} 0%, ${color}DD 100%)`, boxShadow: SH[3] }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: FS.sm, opacity: 0.9, fontWeight: FW.med }}>{bank || 'Bank name'}</span>
+                <Icon name="edit_note" size={20} color={T.n1} />
+              </div>
+              <div style={{ position: 'absolute', bottom: SP.lg, left: SP.lg, right: SP.lg }}>
+                <div style={{ fontSize: FS.lg, fontWeight: FW.semi, marginBottom: 4 }}>{name || 'Card nickname'}</div>
+                <div style={{ fontSize: FS.base, letterSpacing: 2, fontFeatureSettings: '"tnum"' }}>{last4 ? `•••• ${last4.padStart(4, '0')}` : '•••• 0000'}</div>
+              </div>
+            </div>
+
+            <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.md }}>Basic info</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: SP.lg }}>
+              <div>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs, fontWeight: FW.med }}>Card nickname <span style={{ color: T.error }}>*</span></p>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My HDFC Custom" prefix={<Icon name="credit_card" size={20} color={T.n7} />} />
+              </div>
+              <div>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs, fontWeight: FW.med }}>Issuing bank <span style={{ color: T.error }}>*</span></p>
+                <Input value={bank} onChange={(e) => setBank(e.target.value)} placeholder="e.g. HDFC, ICICI, SBI" prefix={<Icon name="account_balance" size={20} color={T.n7} />} />
+              </div>
+              <div>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs, fontWeight: FW.med }}>Last 4 digits <span style={{ color: T.n6, fontWeight: FW.reg }}>(optional)</span></p>
+                <Input value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="1234" type="tel" prefix={<Icon name="pin" size={20} color={T.n7} />} maxLength={4} />
+              </div>
+              <div>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs, fontWeight: FW.med }}>Card color</p>
+                <div style={{ display: 'flex', gap: SP.sm, flexWrap: 'wrap' }}>
+                  {PRESET_COLORS.map(c => (
+                    <div key={c} onClick={() => setColor(c)} style={{
+                      width: 40, height: 40, borderRadius: RD.lg, background: c, cursor: 'pointer',
+                      border: color === c ? `3px solid ${T.p6}` : `3px solid ${T.n1}`,
+                      boxShadow: SH[1], transition: 'transform 0.15s',
+                      transform: color === c ? 'scale(1.08)' : 'scale(1)',
+                    }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============ STEP 2: Reward rules ============ */}
+        {step === 2 && (
+          <div>
+            <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Reward rules</h3>
+            <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xl, lineHeight: 1.5 }}>Set how many reward points you earn per ₹100 spent.</p>
+
+            <Card style={{ marginBottom: SP.xl }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>Base rate</p>
+                  <p style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>Applies to all other spend</p>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+                  <Input value={baseRate} onChange={(e) => setBaseRate(e.target.value.replace(/[^0-9.]/g, ''))} type="tel" style={{ width: 72, height: 40, textAlign: 'center' }} />
+                  <span style={{ fontSize: FS.sm, color: T.n7 }}>pt/₹100</span>
+                </div>
+              </div>
+            </Card>
+
+            <h4 style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Category multipliers</h4>
+            <Card style={{ padding: 0, overflow: 'hidden' }}>
+              {RULE_CATEGORIES.map((c, i, arr) => (
+                <div key={c.id} style={{
+                  display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+                  borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+                }}>
+                  <div style={{ width: 36, height: 36, borderRadius: RD.lg, background: T.p1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Icon name={c.icon} size={18} color={T.p6} />
+                  </div>
+                  <span style={{ flex: 1, fontSize: FS.base, color: T.n10 }}>{c.label}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+                    <Input
+                      value={multipliers[c.id]}
+                      onChange={(e) => setMultipliers({ ...multipliers, [c.id]: e.target.value.replace(/[^0-9.]/g, '') })}
+                      type="tel" style={{ width: 64, height: 36, textAlign: 'center' }}
+                    />
+                    <span style={{ fontSize: FS.sm, color: T.n7 }}>×</span>
+                  </div>
+                </div>
+              ))}
+            </Card>
+            <p style={{ fontSize: FS.xs, color: T.n6, marginTop: SP.sm, fontSize: FS.sm }}>Tip: 1× means 1 point per ₹100; 5× means 5 points per ₹100.</p>
+          </div>
+        )}
+
+        {/* ============ STEP 3: Caps & fees ============ */}
+        {step === 3 && (
+          <div>
+            <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Caps &amp; fees</h3>
+            <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xl, lineHeight: 1.5 }}>Set monthly spend caps and annual fees so the optimizer warns you.</p>
+
+            <Card style={{ marginBottom: SP.lg, padding: 0, overflow: 'hidden' }}>
+              <div style={{ padding: SP.md, borderBottom: `1px solid ${T.n4}` }}>
+                <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: 2 }}>Monthly spend cap</p>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.sm }}>Max spend you can put on this card each month.</p>
+                <Input value={monthlyCap} onChange={(e) => setMonthlyCap(e.target.value.replace(/[^0-9]/g, ''))} placeholder="e.g. 50000" type="tel" prefix={<Icon name="calendar_month" size={20} color={T.n7} />} suffix={<span style={{ fontSize: FS.sm, color: T.n7 }}>₹</span>} />
+              </div>
+              <div style={{ padding: SP.md }}>
+                <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: 2 }}>Reward cap</p>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.sm }}>Max points you can earn in a billing cycle.</p>
+                <Input value={rewardCap} onChange={(e) => setRewardCap(e.target.value.replace(/[^0-9]/g, ''))} placeholder="e.g. 5000" type="tel" prefix={<Icon name="military_tech" size={20} color={T.n7} />} suffix={<span style={{ fontSize: FS.sm, color: T.n7 }}>pts</span>} />
+              </div>
+            </Card>
+
+            <h4 style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Annual fee</h4>
+            <Card style={{ marginBottom: SP.lg, padding: 0, overflow: 'hidden' }}>
+              <div style={{ padding: SP.md, borderBottom: `1px solid ${T.n4}` }}>
+                <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: 2 }}>Fee amount</p>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.sm }}>Yearly fee charged by the bank.</p>
+                <Input value={annualFee} onChange={(e) => setAnnualFee(e.target.value.replace(/[^0-9]/g, ''))} placeholder="0 for lifetime-free" type="tel" prefix={<Icon name="receipt_long" size={20} color={T.n7} />} suffix={<span style={{ fontSize: FS.sm, color: T.n7 }}>₹</span>} />
+              </div>
+              <div style={{ padding: SP.md }}>
+                <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, marginBottom: 2 }}>Waiver threshold</p>
+                <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.sm }}>Min yearly spend to waive the fee.</p>
+                <Input value={waiverMin} onChange={(e) => setWaiverMin(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Leave empty if not waivable" type="tel" prefix={<Icon name="local_offer" size={20} color={T.n7} />} suffix={<span style={{ fontSize: FS.sm, color: T.n7 }}>₹</span>} />
+              </div>
+            </Card>
+
+            <div style={{ padding: SP.md, background: T.info + '10', borderRadius: RD.lg, display: 'flex', gap: SP.sm }}>
+              <Icon name="info" size={18} color={T.info} style={{ flexShrink: 0, marginTop: 2 }} />
+              <p style={{ fontSize: FS.sm, color: T.n8, lineHeight: 1.5 }}>You can fine-tune these rules anytime from the card's detail page.</p>
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* Footer with back/next/save buttons */}
+      <div style={{ padding: SP.lg, background: T.n1, borderTop: `1px solid ${T.n4}`, display: 'flex', gap: SP.sm }}>
+        {step > 1 ? (
+          <Button type="default" size="lg" block onClick={() => setStep(step - 1)}>Back</Button>
+        ) : (
+          <Button type="default" size="lg" block onClick={onBack}>Cancel</Button>
+        )}
+        {step < 3 ? (
+          <Button type="primary" size="lg" block onClick={() => setStep(step + 1)} disabled={step === 1 && !valid}>Continue</Button>
+        ) : (
+          <Button type="primary" size="lg" block onClick={handleSave} disabled={!valid || submitting}>
+            {submitting ? <Spinner size={18} color={T.n1} /> : 'Save card'}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 10 · WL-01 Wallet
+   ============================================================ */
+function WalletPage({ onTabChange, onAddCard, onOptimize, onViewDetail }) {
+  const cards = [
+    { name: 'HDFC Infinia',     bank: 'HDFC',  color: '#004C8C', used: 4250, cap: 5000 },
+    { name: 'ICICI Amazon Pay', bank: 'ICICI', color: '#F58220', used: 1200, cap: 5000 },
+    { name: 'Axis IndianOil',   bank: 'Axis',  color: '#1A2857', used: 4800, cap: 5000 },
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n3, position: 'relative' }}>
+      <AppBar title="My Wallet" action={<button onClick={onAddCard} style={{ background: T.p1, border: 'none', borderRadius: RD.circle, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="add" size={20} color={T.p6} /></button>} />
+      <div style={{ padding: SP.lg, paddingBottom: 120, overflow: 'auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.md }}>
+          {cards.map((c, i) => (
+            <div key={i} onClick={() => onViewDetail && onViewDetail(c)} style={{
+              background: `linear-gradient(135deg, ${c.color} 0%, ${c.color}DD 100%)`,
+              borderRadius: RD.card, padding: SP.lg, color: T.n1, boxShadow: SH[2],
+              position: 'relative', aspectRatio: '16/10', cursor: 'pointer',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: SP.md }}>
+                <div style={{ fontSize: FS.sm, opacity: 0.9, fontWeight: FW.med }}>{c.bank}</div>
+                <Icon name="more_horiz" size={20} color={T.n1} />
+              </div>
+              <div style={{ position: 'absolute', bottom: SP.lg, left: SP.lg, right: SP.lg }}>
+                <div style={{ fontSize: FS.lg, fontWeight: FW.semi, marginBottom: SP.sm }}>{c.name}</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ fontSize: FS.base, letterSpacing: 2, fontFeatureSettings: '"tnum"' }}>•••• {c.used.toString().padStart(4, '0').slice(-4)}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+                    <div onClick={(e) => { e.stopPropagation(); onOptimize && onOptimize(); }} style={{
+                      width: 32, height: 32, borderRadius: RD.circle,
+                      background: 'rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+                    }}>
+                      <Icon name="bolt" size={16} color={T.n1} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: 'absolute', right: SP.lg, bottom: 100, width: 56, height: 56, borderRadius: RD.circle, background: T.p6, boxShadow: SH[3], display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} onClick={onAddCard}>
+        <Icon name="add" size={28} color={T.n1} />
+      </div>
+      <BottomNav currentTab="wallet" onTabChange={onTabChange} />
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 11 · OP-01 Optimize (category grid)
+   ============================================================ */
+function OptimizePage({ onSelectCategory, onTabChange }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, position: 'relative' }}>
+      <div style={{ background: T.n1, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px` }}>
+        <h1 style={{ fontSize: FS.h3, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xxs }}>Optimize</h1>
+        <p style={{ fontSize: FS.base, color: T.n7 }}>Tap a category to start</p>
+      </div>
+      <div style={{ padding: SP.lg, paddingBottom: 120 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: SP.md }}>
+          {CATEGORIES.map(cat => (
+            <div key={cat.id} onClick={() => onSelectCategory(cat)} style={{
+              background: T.n1, borderRadius: RD.lg, padding: SP.lg,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: SP.sm,
+              boxShadow: SH[1], cursor: 'pointer', transition: 'all 0.2s',
+            }}>
+              <div style={{
+                width: 56, height: 56, borderRadius: RD.lg,
+                background: `${cat.color}15`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Icon name={cat.icon} size={28} color={cat.color} />
+              </div>
+              <span style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>{cat.name}</span>
+            </div>
+          ))}
+        </div>
+
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, margin: `${SP.xl}px 0 ${SP.sm}px` }}>Quick amount</h3>
+        <div style={{ display: 'flex', gap: SP.sm, flexWrap: 'wrap' }}>
+          {['₹500', '₹1,000', '₹2,000', '₹5,000'].map(a => (
+            <Tag key={a} color={T.p7} background={T.p1} style={{ height: 32, padding: `0 ${SP.md}px`, fontSize: FS.base }}>{a}</Tag>
+          ))}
+        </div>
+      </div>
+      <BottomNav currentTab="optimize" onTabChange={onTabChange} />
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 11a · OP-02 Category Detail Bottom Sheet
+   ============================================================ */
+function CategoryDetailSheet({ category, onClose, onSelect, onCustomize }) {
+  const merchants = {
+    dining:  ['Swiggy', 'Zomato', 'Domino\'s', 'Burger King', 'Starbucks', 'Local Restaurant'],
+    fuel:    ['BPCL', 'HPCL', 'IndianOil', 'Shell', 'Reliance Pump'],
+    utility: ['Tata Power', 'BSES Rajdhani', 'Airtel Bills', 'Jio Postpaid', 'Gas Cylinder'],
+    grocery: ['BigBasket', 'Grofers', 'DMart', 'Reliance Fresh', 'Local Kirana'],
+    travel:  ['MakeMyTrip', 'Cleartrip', 'Yatra', 'Goibibo', 'IRCTC', 'Indigo Airlines'],
+    other:   ['Amazon Pay', 'Flipkart', 'Myntra', 'Offline Swipe'],
+  }[category.id] || ['Various Merchants'];
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: T.mask, display: 'flex', alignItems: 'flex-end', zIndex: 100 }}>
+      <div style={{ width: '100%', background: T.n1, borderRadius: `${RD.drawer}px ${RD.drawer}px 0 0`, padding: `${SP.sm}px ${SP.lg}px ${SP.xl}px`, maxHeight: '85%', overflow: 'auto' }}>
+        <div style={{ width: 40, height: 4, background: T.n5, borderRadius: 999, margin: `0 auto ${SP.lg}px` }} />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.lg }}>
+          <div style={{ width: 56, height: 56, borderRadius: RD.lg, background: `${category.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={category.icon} size={28} color={category.color} />
+          </div>
+          <div>
+            <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10 }}>{category.name}</h2>
+            <p style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>Select a merchant or optimize any amount</p>
+          </div>
+        </div>
+
+        <h3 style={{ fontSize: FS.sm, fontWeight: FW.semi, color: T.n7, marginBottom: SP.sm, letterSpacing: 0.5 }}>POPULAR MERCHANTS</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: SP.xs, marginBottom: SP.xl }}>
+          {merchants.map((m, i) => (
+            <Tag key={i} color={T.n8} background={T.n3} style={{ height: 32, padding: `0 ${SP.md}px`, fontSize: FS.base, cursor: 'pointer' }}>{m}</Tag>
+          ))}
+        </div>
+
+        <h3 style={{ fontSize: FS.sm, fontWeight: FW.semi, color: T.n7, marginBottom: SP.sm, letterSpacing: 0.5 }}>REWARD RATE</h3>
+        <Card style={{ marginBottom: SP.xl }}>
+          {[
+            { card: 'HDFC Infinia',     rate: '10× points', best: true,  color: '#004C8C' },
+            { card: 'Axis Magnus',      rate: '7× points',  best: false, color: '#97144D' },
+            { card: 'ICICI Sapphiro',   rate: '5× points',  best: false, color: '#F58220' },
+          ].map((r, i, arr) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, padding: i > 0 ? `${SP.sm}px 0` : 0, borderTop: i > 0 ? `1px solid ${T.n4}` : 'none' }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: r.best ? T.success : T.n5 }} />
+              <div style={{ width: 32, height: 20, background: r.color, borderRadius: 2, flexShrink: 0 }} />
+              <div style={{ flex: 1, fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{r.card}</div>
+              <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: r.best ? T.winning : T.n8 }}>{r.rate}</div>
+            </div>
+          ))}
+        </Card>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.sm }}>
+          <Button type="primary" size="lg" block onClick={onSelect} icon="bolt">Optimize for {category.name}</Button>
+          <Button type="text" block onClick={onCustomize} style={{ color: T.n7 }}>Customize category</Button>
+          <Button type="text" block onClick={onClose} style={{ color: T.n7 }}>Close</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 11b · OP-06 Custom Category
+   ============================================================ */
+function CustomCategory({ onSave, onBack }) {
+  const [name, setName] = useState('');
+  const [icon, setIcon] = useState('pets');
+  const [color, setColor] = useState('#13C2C2');
+  const icons = ['pets', 'fitness_center', 'school', 'local_hospital', 'movie', 'music_note', 'cake', 'spa'];
+  const colors = ['#13C2C2', '#EB2F96', '#F5222D', '#A0D911', '#FA541C', '#9254DE', '#1890FF', '#52C41A'];
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Custom Category" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <p style={{ fontSize: FS.base, color: T.n8, marginBottom: SP.xl, lineHeight: 1.5 }}>Create a category for transactions that don't fit the default 6. Examples: Pet stores, Tutoring, Hospital bills.</p>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Category name</label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pet Store" />
+        </div>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Icon</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: SP.xs }}>
+            {icons.map(ic => (
+              <div key={ic} onClick={() => setIcon(ic)} style={{
+                height: 56, borderRadius: RD.base,
+                background: icon === ic ? T.p1 : T.n3,
+                border: icon === ic ? `1.5px solid ${T.p6}` : '1.5px solid transparent',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+              }}>
+                <Icon name={ic} size={24} color={icon === ic ? T.p6 : T.n8} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginBottom: SP.xl }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Color</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: SP.xs }}>
+            {colors.map(c => (
+              <div key={c} onClick={() => setColor(c)} style={{
+                height: 36, borderRadius: RD.base, background: c,
+                border: color === c ? `3px solid ${T.n10}` : '3px solid transparent',
+                cursor: 'pointer', boxSizing: 'border-box',
+              }} />
+            ))}
+          </div>
+        </div>
+
+        <Card style={{ background: T.p1, borderRadius: RD.lg }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: SP.md }}>
+            <div style={{ width: 48, height: 48, borderRadius: RD.lg, background: `${color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={icon} size={24} color={color} />
+            </div>
+            <div>
+              <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{name || 'Category preview'}</div>
+              <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>How it'll appear in the calculator</div>
+            </div>
+          </div>
+        </Card>
+      </div>
+      <div style={{ padding: SP.lg, borderTop: `1px solid ${T.n4}` }}>
+        <Button type="primary" size="lg" block onClick={onSave} disabled={!name}>Create category</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 11c · OP-07 Category Management
+   ============================================================ */
+function CategoryManagement({ onBack, onAdd, onEdit, onToggle }) {
+  const [cats, setCats] = useState([
+    { id: 'dining',  name: 'Dining',  icon: 'restaurant',         color: T.catDining,  visible: true,  isCustom: false },
+    { id: 'fuel',    name: 'Fuel',    icon: 'local_gas_station',  color: T.catFuel,    visible: true,  isCustom: false },
+    { id: 'utility', name: 'Utility', icon: 'bolt',               color: T.catUtility, visible: true,  isCustom: false },
+    { id: 'grocery', name: 'Grocery', icon: 'shopping_cart',      color: T.catGrocery, visible: true,  isCustom: false },
+    { id: 'travel',  name: 'Travel',  icon: 'flight',             color: T.catTravel,  visible: true,  isCustom: false },
+    { id: 'other',   name: 'Other',   icon: 'credit_card',        color: T.catOther,   visible: true,  isCustom: false },
+    { id: 'pet',     name: 'Pet Store', icon: 'pets',             color: '#13C2C2',    visible: true,  isCustom: true  },
+    { id: 'tutor',   name: 'Tutoring',  icon: 'school',           color: '#EB2F96',    visible: false, isCustom: true  },
+  ]);
+  const handleToggle = (id) => {
+    setCats(cats.map(c => c.id === id ? { ...c, visible: !c.visible } : c));
+    onToggle && onToggle(id);
+  };
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Manage Categories" onBack={onBack} action={
+        <button onClick={onAdd} style={{ background: T.p1, border: 'none', borderRadius: RD.circle, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="add" size={20} color={T.p6} />
+        </button>
+      } />
+      <div style={{ background: T.n1, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px`, borderBottom: `1px solid ${T.n4}` }}>
+        <p style={{ fontSize: FS.base, color: T.n7, lineHeight: 1.5 }}>Drag to reorder · Tap eye to hide from calculator</p>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {cats.map((c, i) => (
+          <Card key={c.id} style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.sm }}>
+            <Icon name="drag_indicator" size={20} color={T.n6} />
+            <div style={{ width: 40, height: 40, borderRadius: RD.lg, background: `${c.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name={c.icon} size={20} color={c.color} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+                <span style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{c.name}</span>
+                {c.isCustom && <Tag color={T.info} background={T.p1} style={{ height: 18, fontSize: 10 }}>Custom</Tag>}
+              </div>
+              <div style={{ fontSize: FS.sm, color: c.visible ? T.success : T.n7, marginTop: 2 }}>{c.visible ? 'Visible in calculator' : 'Hidden'}</div>
+            </div>
+            <button onClick={() => handleToggle(c.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: c.visible ? T.p6 : T.n6 }}>
+              <Icon name={c.visible ? 'visibility' : 'visibility_off'} size={20} />
+            </button>
+            {c.isCustom && (
+              <button onClick={() => onEdit && onEdit(c)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: T.n8 }}>
+                <Icon name="edit" size={18} />
+              </button>
+            )}
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 12 · OP-03 Amount Input
+   ============================================================ */
+function AmountInput({ category, onCalculate, onBack }) {
+  const [amount, setAmount] = useState('');
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Enter amount" onBack={onBack} />
+      <div style={{ background: `${category.color}10`, padding: SP.lg, display: 'flex', alignItems: 'center', gap: SP.md }}>
+        <div style={{ width: 48, height: 48, borderRadius: RD.lg, background: `${category.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={category.icon} size={24} color={category.color} />
+        </div>
+        <div>
+          <h2 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>{category.name}</h2>
+          <p style={{ fontSize: FS.sm, color: T.n7 }}>Enter transaction amount</p>
+        </div>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, display: 'flex', flexDirection: 'column' }}>
+        <Card style={{ padding: SP.xl, marginBottom: SP.lg, textAlign: 'center' }}>
+          <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.sm }}>Amount (₹)</p>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: SP.xs }}>
+            <span style={{ fontSize: FS.h2, fontWeight: FW.semi, color: T.n10 }}>₹</span>
+            <input
+              type="text" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+              placeholder="0" autoFocus
+              style={{ fontSize: FS.d2, fontWeight: FW.bold, border: 'none', outline: 'none', color: T.n10, background: 'transparent', width: 200, textAlign: 'center', fontFeatureSettings: '"tnum"' }}
+            />
+          </div>
+        </Card>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: SP.sm, marginBottom: SP.lg }}>
+          {['500', '1000', '2000', '5000'].map(v => (
+            <button key={v} onClick={() => setAmount(v)} style={{
+              height: 48, background: T.n1, border: `1.5px solid ${T.n5}`, borderRadius: RD.base,
+              fontSize: FS.base, fontWeight: FW.semi, color: T.n10, cursor: 'pointer',
+            }}>₹{v}</button>
+          ))}
+        </div>
+        <div style={{ flex: 1 }} />
+        <Button type="primary" size="lg" block disabled={!amount} onClick={() => onCalculate(amount)} style={{ background: T.winning, borderColor: T.winning, color: T.n10 }}>
+          Show me the money
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 13 · OP-04 Result
+   ============================================================ */
+function OptimizeResult({ category, amount, onConfirm, onBack }) {
+  const reward = Math.round(amount * 0.10);
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Best card for you" onBack={onBack} />
+      <div style={{ padding: SP.lg, overflow: 'auto', flex: 1 }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: RD.xl, background: `${category.color}15`,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md,
+          }}>
+            <Icon name={category.icon} size={32} color={category.color} />
+          </div>
+          <h2 style={{ fontSize: FS.lg, color: T.n7 }}>{category.name} · ₹{Number(amount).toLocaleString('en-IN')}</h2>
+        </div>
+
+        {/* Champion card */}
+        <div style={{
+          background: `linear-gradient(135deg, ${T.winning} 0%, ${T.warning} 100%)`,
+          borderRadius: RD.card, padding: SP.xl, color: T.n10, boxShadow: SH[3], marginBottom: SP.lg, position: 'relative', overflow: 'hidden',
+        }}>
+          <div style={{ position: 'absolute', top: -20, right: -20, width: 100, height: 100, borderRadius: RD.circle, background: 'rgba(255,255,255,0.2)' }} />
+          <p style={{ fontSize: FS.sm, opacity: 0.8, marginBottom: SP.xs, fontWeight: FW.med, position: 'relative' }}>🏆 CHAMPION CARD</p>
+          <h2 style={{ fontSize: FS.xl, fontWeight: FW.bold, marginBottom: SP.xs, position: 'relative' }}>HDFC Infinia</h2>
+          <p style={{ fontSize: FS.sm, opacity: 0.85, marginBottom: SP.lg, position: 'relative' }}>10× reward points on dining · 3.3% return</p>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: SP.xs, position: 'relative' }}>
+            <span style={{ fontSize: FS.xl, fontWeight: FW.med }}>You earn</span>
+            <h1 style={{ fontSize: FS.d2, fontWeight: FW.bold, letterSpacing: -1, fontFeatureSettings: '"tnum"' }}>₹{reward.toLocaleString('en-IN')}</h1>
+          </div>
+          <p style={{ fontSize: FS.sm, opacity: 0.85, marginTop: SP.xs, position: 'relative' }}>This card has 750 dining points left this month.</p>
+        </div>
+
+        {/* Other options */}
+        <h3 style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n8, marginBottom: SP.sm }}>Other options</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.sm }}>
+          {[
+            { name: 'Axis Magnus',    reward: '₹' + Math.round(amount * 0.07).toLocaleString('en-IN'), color: '#97144D' },
+            { name: 'ICICI Sapphiro', reward: '₹' + Math.round(amount * 0.05).toLocaleString('en-IN'), color: '#F58220' },
+          ].map((o, i) => (
+            <Card key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md }}>
+              <div style={{ width: 40, height: 40, borderRadius: RD.sm, background: o.color }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{o.name}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>+{o.reward} on this purchase</div>
+              </div>
+              <Icon name="chevron_right" size={20} color={T.n6} />
+            </Card>
+          ))}
+        </div>
+      </div>
+      <div style={{ padding: SP.lg, borderTop: `1px solid ${T.n4}` }}>
+        <Button type="primary" size="lg" block onClick={onConfirm} icon="check">Use this card</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 14 · OP-05 Confirm Spend
+   ============================================================ */
+function ConfirmSpend({ category, amount, onDone, onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: T.n1, padding: `${SP.lg}px ${SP.lg}px ${SP.xl}px`, textAlign: 'center' }}>
+        <div style={{
+          width: 64, height: 64, borderRadius: RD.circle, background: T.success + '15',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md,
+        }}>
+          <Icon name="check_circle" size={32} color={T.success} filled />
+        </div>
+        <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Did you swipe?</h2>
+        <p style={{ fontSize: FS.base, color: T.n8 }}>Confirm this transaction to update your cap</p>
+      </div>
+
+      <div style={{ flex: 1, padding: SP.lg, display: 'flex', flexDirection: 'column' }}>
+        <Card style={{ padding: SP.xl, marginBottom: SP.lg }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.lg }}>
+            <div style={{ width: 48, height: 48, borderRadius: RD.lg, background: `${category.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={category.icon} size={24} color={category.color} />
+            </div>
+            <div>
+              <div style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>{category.name}</div>
+              <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>HDFC Infinia</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: SP.md, borderTop: `1px solid ${T.n4}` }}>
+            <div>
+              <p style={{ fontSize: FS.sm, color: T.n7 }}>Amount</p>
+              <p style={{ fontSize: FS.h3, fontWeight: FW.bold, color: T.n10, marginTop: 2, fontFeatureSettings: '"tnum"' }}>₹{Number(amount).toLocaleString('en-IN')}</p>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <p style={{ fontSize: FS.sm, color: T.n7 }}>Rewards</p>
+              <p style={{ fontSize: FS.h3, fontWeight: FW.bold, color: T.winning, marginTop: 2, fontFeatureSettings: '"tnum"' }}>+₹{Math.round(amount * 0.10).toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+        </Card>
+
+        <div style={{ flex: 1 }} />
+        <Button type="primary" size="lg" block onClick={onDone} icon="check" style={{ marginBottom: SP.sm }}>Confirm</Button>
+        <Button type="text" block onClick={onBack} style={{ color: T.n7 }}>Not yet</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 15 · HM-02 Monthly Review (Recap secondary)
+   ============================================================ */
+function MonthlyReview({ onBack, onViewAll, onChangeMonth }) {
+  const [month, setMonth] = useState('Jan 2026');
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Monthly Review" onBack={onBack} action={
+        <button onClick={onChangeMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, color: T.p6 }}>
+          <Icon name="calendar_month" size={20} />
+        </button>
+      } />
+      <div style={{ background: T.n1, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px`, borderBottom: `1px solid ${T.n4}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <button style={{ background: 'none', border: 'none', cursor: 'pointer' }}><Icon name="chevron_left" size={24} color={T.n7} /></button>
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>{month}</h2>
+            <p style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>Spent 12% less than last month</p>
+          </div>
+          <button style={{ background: 'none', border: 'none', cursor: 'pointer' }}><Icon name="chevron_right" size={24} color={T.n5} /></button>
+        </div>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto', paddingBottom: SP.xxl }}>
+
+        {/* Hero stat */}
+        <Card style={{ background: `linear-gradient(135deg, ${T.p6} 0%, ${T.p8} 100%)`, color: T.n1, padding: SP.xl, marginBottom: SP.lg, boxShadow: SH[2] }}>
+          <p style={{ fontSize: FS.sm, opacity: 0.85, marginBottom: SP.xs }}>You saved this month</p>
+          <h1 style={{ fontSize: FS.d2, fontWeight: FW.bold, lineHeight: 1, letterSpacing: -1 }}>₹3,420</h1>
+          <div style={{ display: 'flex', gap: SP.lg, marginTop: SP.md }}>
+            <div>
+              <p style={{ fontSize: FS.sm, opacity: 0.85 }}>Total Spend</p>
+              <p style={{ fontSize: FS.lg, fontWeight: FW.semi }}>₹45,230</p>
+            </div>
+            <div>
+              <p style={{ fontSize: FS.sm, opacity: 0.85 }}>Rewards</p>
+              <p style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.winning }}>₹2,890</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* By category */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>By category</h3>
+        <Card style={{ marginBottom: SP.lg }}>
+          {[
+            { name: 'Dining',  amount: '₹8,500',  color: T.catDining,  percent: 35 },
+            { name: 'Grocery', amount: '₹12,400', color: T.catGrocery, percent: 25 },
+            { name: 'Fuel',    amount: '₹6,200',  color: T.catFuel,    percent: 20 },
+            { name: 'Travel',  amount: '₹9,800',  color: T.catTravel,  percent: 15 },
+            { name: 'Utility', amount: '₹5,000',  color: T.catUtility, percent: 5  },
+          ].map((cat, i, arr) => (
+            <div key={i} style={{ marginBottom: i < arr.length - 1 ? SP.md : 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: SP.xxs }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: SP.xs }}>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: cat.color }} />
+                  <span style={{ fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{cat.name}</span>
+                </div>
+                <span style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, fontFeatureSettings: '"tnum"' }}>{cat.amount}</span>
+              </div>
+              <div style={{ height: 6, background: T.n4, borderRadius: 999, overflow: 'hidden' }}>
+                <div style={{ width: `${cat.percent}%`, height: '100%', background: cat.color, borderRadius: 999 }} />
+              </div>
+            </div>
+          ))}
+        </Card>
+
+        {/* By card */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>By card</h3>
+        <Card style={{ padding: 0, overflow: 'hidden', marginBottom: SP.lg }}>
+          {[
+            { name: 'HDFC Infinia',     amount: '₹18,500', reward: '₹555', color: '#004C8C' },
+            { name: 'ICICI Amazon Pay', amount: '₹12,400', reward: '₹372', color: '#F58220' },
+            { name: 'Axis IndianOil',   amount: '₹8,200',  reward: '₹410', color: '#1A2857' },
+            { name: 'SBI Cashback',     amount: '₹6,130',  reward: '₹553', color: '#1E3A8A' },
+          ].map((c, i, arr) => (
+            <div key={i} style={{
+              display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+              borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+            }}>
+              <div style={{ width: 40, height: 26, borderRadius: RD.sm, background: c.color, flexShrink: 0 }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{c.name}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{c.amount}</div>
+              </div>
+              <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.winning, fontFeatureSettings: '"tnum"' }}>{c.reward}</div>
+            </div>
+          ))}
+        </Card>
+
+        <Button type="default" size="md" block onClick={onViewAll} icon="receipt_long">View all activity</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 16 · HM-03 Transaction History
+   ============================================================ */
+function TransactionHistory({ onBack }) {
+  const groups = [
+    { month: 'Jan 2026', items: [
+      { date: 'Jan 15', merchant: 'Amazon Pay',   amount: '₹2,499', card: 'HDFC Infinia' },
+      { date: 'Jan 15', merchant: 'Swiggy',       amount: '₹450',   card: 'HDFC Infinia' },
+      { date: 'Jan 14', merchant: 'BPCL Pump',    amount: '₹3,200', card: 'Axis IndianOil' },
+      { date: 'Jan 13', merchant: 'BigBasket',    amount: '₹1,850', card: 'ICICI Amazon Pay' },
+      { date: 'Jan 12', merchant: 'Zomato',       amount: '₹680',   card: 'HDFC Infinia' },
+    ]},
+    { month: 'Dec 2025', items: [
+      { date: 'Dec 28', merchant: 'Flipkart',     amount: '₹4,999', card: 'ICICI Amazon Pay' },
+      { date: 'Dec 25', merchant: 'Myntra',       amount: '₹2,199', card: 'HDFC Infinia' },
+      { date: 'Dec 20', merchant: 'Uber',         amount: '₹320',   card: 'Axis IndianOil' },
+    ]},
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Activity" onBack={onBack} action={
+        <button style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, color: T.p6 }}>
+          <Icon name="tune" size={20} />
+        </button>
+      } />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {groups.map((g, gi) => (
+          <div key={gi} style={{ marginBottom: SP.xl }}>
+            <h3 style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n7, marginBottom: SP.sm }}>{g.month}</h3>
+            <Card style={{ padding: 0, overflow: 'hidden' }}>
+              {g.items.map((tx, i, arr) => (
+                <div key={i} style={{
+                  display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+                  borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+                }}>
+                  <div style={{ width: 44, textAlign: 'center' }}>
+                    <p style={{ fontSize: FS.sm, color: T.n7, fontFeatureSettings: '"tnum"' }}>{tx.date}</p>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{tx.merchant}</div>
+                    <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{tx.card}</div>
+                  </div>
+                  <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10, fontFeatureSettings: '"tnum"' }}>{tx.amount}</div>
+                </div>
+              ))}
+            </Card>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 17 · WL-02 Card Detail
+   ============================================================ */
+function CardDetail({ card, onBack, onEdit, onAddRule, onViewRules }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: card.color, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px`, position: 'relative' }}>
+        <AppBar title="" onBack={onBack} transparent action={
+          <button onClick={onEdit} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', borderRadius: RD.circle, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="edit" size={18} color={T.n1} />
+          </button>
+        } />
+        <Card style={{
+          background: `linear-gradient(135deg, ${card.color} 0%, ${card.color}DD 100%)`,
+          padding: SP.xl, color: T.n1, boxShadow: SH[2], marginTop: SP.sm,
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: SP.lg }}>
+            <div style={{ fontSize: FS.sm, opacity: 0.9, fontWeight: FW.med }}>{card.bank}</div>
+            <Icon name="contactless" size={20} color={T.n1} />
+          </div>
+          <div style={{ fontSize: FS.lg, fontWeight: FW.semi, marginBottom: SP.lg }}>{card.name}</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: FS.lg, letterSpacing: 4, fontFeatureSettings: '"tnum"' }}>•••• 4251</div>
+            <span style={{ fontSize: FS.sm, fontWeight: FW.semi, opacity: 0.85 }}>VISA</span>
+          </div>
+        </Card>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {/* Cap */}
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>Monthly caps</h3>
+        <Card style={{ marginBottom: SP.lg }}>
+          {[
+            { cat: 'Dining',  used: 4250, cap: 5000, color: T.catDining },
+            { cat: 'Fuel',    used: 1200, cap: 5000, color: T.catFuel   },
+            { cat: 'Grocery', used: 4800, cap: 5000, color: T.catGrocery},
+          ].map((c, i, arr) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, padding: i > 0 ? `${SP.sm}px 0` : 0, borderTop: i > 0 ? `1px solid ${T.n4}` : 'none', paddingTop: i > 0 ? SP.sm : 0 }}>
+              <ProgressRing percent={Math.round((c.used / c.cap) * 100)} size={48} strokeWidth={5} label="" />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{c.cat}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>₹{c.used.toLocaleString('en-IN')} / ₹{c.cap.toLocaleString('en-IN')}</div>
+              </div>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: c.color }} />
+            </div>
+          ))}
+        </Card>
+
+        {/* Active rules */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: SP.sm }}>
+          <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10 }}>Active rules</h3>
+          <button onClick={onViewRules} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.p6, fontSize: FS.sm, fontWeight: FW.med }}>View all</button>
+        </div>
+        <Card style={{ padding: 0, overflow: 'hidden', marginBottom: SP.lg }}>
+          {[
+            { cat: 'Dining', reward: '10× points', color: T.catDining, cond: 'Weekends only' },
+            { cat: 'Travel', reward: '5× points',  color: T.catTravel, cond: 'All merchants' },
+            { cat: 'Fuel',   reward: '1% cashback',color: T.catFuel,   cond: 'All stations' },
+          ].map((r, i, arr) => (
+            <div key={i} style={{
+              display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md,
+              borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+              borderLeft: `3px solid ${r.color}`,
+            }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{r.cat}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{r.cond}</div>
+              </div>
+              <div style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.winning }}>{r.reward}</div>
+            </div>
+          ))}
+        </Card>
+
+        <Button type="dashed" size="md" block onClick={onAddRule} icon="add">Add rule</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 18 · WL-05 Statement Date Setting
+   ============================================================ */
+function StatementDateSetting({ onBack, onSave }) {
+  const [day, setDay] = useState(15);
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Statement Date" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <h2 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>HDFC Infinia</h2>
+        <p style={{ fontSize: FS.base, color: T.n8, marginBottom: SP.lg, lineHeight: 1.5 }}>Select your card's statement generation date (1–28).</p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: SP.xs, marginBottom: SP.lg }}>
+          {Array.from({ length: 28 }, (_, i) => i + 1).map(d => (
+            <button key={d} onClick={() => setDay(d)} style={{
+              height: 40, borderRadius: RD.base,
+              background: day === d ? T.p6 : T.n3,
+              color: day === d ? T.n1 : T.n10,
+              border: 'none',
+              fontSize: FS.base, fontWeight: FW.med, cursor: 'pointer', fontFamily: 'Inter, sans-serif',
+              transition: 'all 0.2s',
+            }}>{d}</button>
+          ))}
+        </div>
+
+        <Card style={{ background: T.p1, borderRadius: RD.lg, marginBottom: SP.lg }}>
+          <div style={{ display: 'flex', gap: SP.sm }}>
+            <Icon name="info" size={20} color={T.p6} />
+            <p style={{ fontSize: FS.sm, color: T.p7, lineHeight: 1.5 }}>
+              Your next statement resets in <strong>5 days</strong> on the {day}th. We'll remind you 1 day before.
+            </p>
+          </div>
+        </Card>
+
+        <div style={{ flex: 1 }} />
+        <Button type="primary" size="lg" block onClick={onSave}>Save</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 19 · WL-06 Card Edit
+   ============================================================ */
+function CardEdit({ card, onBack, onSave, onDelete }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Edit Card" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <Card style={{
+          background: `linear-gradient(135deg, ${card.color} 0%, ${card.color}DD 100%)`,
+          padding: SP.xl, color: T.n1, boxShadow: SH[2], marginBottom: SP.xl,
+        }}>
+          <div style={{ fontSize: FS.sm, opacity: 0.85, marginBottom: SP.lg }}>{card.bank}</div>
+          <div style={{ fontSize: FS.lg, fontWeight: FW.semi, letterSpacing: 2, marginBottom: SP.lg }}>{card.name}</div>
+          <div style={{ fontSize: FS.xl, fontWeight: FW.med, letterSpacing: 4, fontFeatureSettings: '"tnum"' }}>•••• 4251</div>
+        </Card>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Card name</label>
+          <Input value="HDFC Infinia" onChange={() => {}} />
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Bank</label>
+          <Input value="HDFC" onChange={() => {}} />
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Last 4 digits</label>
+          <Input value="4251" onChange={() => {}} />
+        </div>
+
+        <div style={{ flex: 1 }} />
+      </div>
+      <div style={{ padding: SP.lg, borderTop: `1px solid ${T.n4}`, display: 'flex', gap: SP.sm }}>
+        <Button type="default" size="lg" block onClick={onDelete} style={{ color: T.error, borderColor: T.error }}>Delete</Button>
+        <Button type="primary" size="lg" block onClick={onSave}>Save</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 20 · WL-07 Rules List
+   ============================================================ */
+function RulesList({ onBack, onAddRule, onEditRule }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Card Rules" onBack={onBack} action={
+        <button onClick={onAddRule} style={{ background: T.p1, border: 'none', borderRadius: RD.circle, width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="add" size={20} color={T.p6} />
+        </button>
+      } />
+      <div style={{ background: T.n1, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px`, borderBottom: `1px solid ${T.n4}` }}>
+        <p style={{ fontSize: FS.base, color: T.n7 }}>HDFC Infinia · 4 rules</p>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {[
+          { cat: 'Dining',  reward: '10× points',  cond: 'Weekends only',     color: T.catDining  },
+          { cat: 'Travel',  reward: '5× points',   cond: 'All merchants',    color: T.catTravel  },
+          { cat: 'Fuel',    reward: '1% cashback', cond: 'All stations',     color: T.catFuel    },
+          { cat: 'Grocery', reward: '2× points',   cond: 'BigBasket, Grofers',color: T.catGrocery },
+        ].map((r, i) => (
+          <Card key={i} onClick={() => onEditRule(r)} style={{ borderLeft: `4px solid ${r.color}`, display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.sm }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xxs }}>{r.cat}</div>
+              <div style={{ fontSize: FS.sm, color: T.p6, fontWeight: FW.med }}>{r.reward}</div>
+              <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{r.cond}</div>
+            </div>
+            <Icon name="chevron_right" size={20} color={T.n6} />
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 21 · WL-08 Rule Edit
+   ============================================================ */
+function RuleEdit({ rule, onBack, onSave, onDelete }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Edit Rule" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Category</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: SP.xs }}>
+            {CATEGORIES.map(cat => (
+              <div key={cat.id} style={{
+                padding: `${SP.sm}px ${SP.xs}px`, borderRadius: RD.base, textAlign: 'center', cursor: 'pointer',
+                background: rule.cat === cat.name ? `${cat.color}15` : T.n3,
+                border: rule.cat === cat.name ? `1.5px solid ${cat.color}` : '1.5px solid transparent',
+              }}>
+                <Icon name={cat.icon} size={20} color={cat.color} />
+                <p style={{ fontSize: FS.sm, color: T.n10, fontWeight: FW.med, marginTop: 2 }}>{cat.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Reward type</label>
+          <div style={{ display: 'flex', gap: SP.xs }}>
+            {['Points Multiplier', 'Cashback %', 'Fixed Reward'].map((t, i) => (
+              <div key={i} style={{
+                flex: 1, padding: `${SP.sm}px ${SP.xs}px`, borderRadius: RD.base, textAlign: 'center', cursor: 'pointer',
+                background: i === 0 ? T.p1 : T.n3, color: i === 0 ? T.p7 : T.n8,
+                fontSize: FS.sm, fontWeight: FW.med, border: i === 0 ? `1.5px solid ${T.p6}` : '1.5px solid transparent',
+              }}>{t}</div>
+            ))}
+          </div>
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Multiplier</label>
+          <Input value="10×" onChange={() => {}} />
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Conditions</label>
+          <Input value="Weekends only" onChange={() => {}} />
+        </div>
+      </div>
+      <div style={{ padding: SP.lg, borderTop: `1px solid ${T.n4}`, display: 'flex', gap: SP.sm }}>
+        <Button type="default" size="lg" block onClick={onDelete} style={{ color: T.error, borderColor: T.error }}>Delete</Button>
+        <Button type="primary" size="lg" block onClick={onSave}>Save</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 22 · WL-09 Sort Management
+   ============================================================ */
+function SortManagement({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Card Priority" onBack={onBack} />
+      <div style={{ background: T.n1, padding: `${SP.md}px ${SP.lg}px ${SP.lg}px`, borderBottom: `1px solid ${T.n4}` }}>
+        <p style={{ fontSize: FS.base, color: T.n7, lineHeight: 1.5 }}>Drag to reorder · higher priority cards will be recommended first</p>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {[
+          { name: 'HDFC Infinia',     color: '#004C8C' },
+          { name: 'ICICI Amazon Pay', color: '#F58220' },
+          { name: 'Axis IndianOil',   color: '#1A2857' },
+          { name: 'SBI Cashback',     color: '#1E3A8A' },
+        ].map((c, i) => (
+          <Card key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, marginBottom: SP.sm }}>
+            <Icon name="drag_indicator" size={20} color={T.n6} />
+            <div style={{ width: 32, height: 32, borderRadius: RD.circle, background: T.p6, color: T.n1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: FS.base, fontWeight: FW.semi, fontFeatureSettings: '"tnum"' }}>{i + 1}</div>
+            <div style={{ width: 40, height: 26, borderRadius: RD.sm, background: c.color }} />
+            <div style={{ flex: 1, fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{c.name}</div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 23 · GL-01 Settings Home
+   ============================================================ */
+function SettingsHome({ onItem, onSignOut, onBack }) {
+  const items = [
+    { icon: 'person',          label: 'User Information',  desc: 'View your profile'           },
+    { icon: 'description',     label: 'User Agreement',    desc: 'Terms of service'           },
+    { icon: 'shield',          label: 'Privacy Policy',    desc: 'Data handling'              },
+    { icon: 'mail',            label: 'Contact Us',        desc: 'Send feedback'              },
+    { icon: 'delete_sweep',    label: 'Clear Cache',       desc: 'Free up space · 24.5 MB'    },
+    { icon: 'info',            label: 'About OptiCard',    desc: 'Version 1.1.0'              },
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Settings" onBack={onBack} />
+      <div style={{ background: `linear-gradient(180deg, ${T.p6} 0%, ${T.p7} 100%)`, padding: `${SP.lg}px ${SP.lg}px ${SP.xl}px`, color: T.n1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: SP.md }}>
+          <div style={{ width: 64, height: 64, borderRadius: RD.circle, background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="person" size={32} color={T.n1} />
+          </div>
+          <div>
+            <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n1 }}>Rajesh Kumar</h2>
+            <p style={{ fontSize: FS.sm, color: T.n1, opacity: 0.85, marginTop: 2 }}>+91 98***12345</p>
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <Card style={{ padding: 0, overflow: 'hidden', marginBottom: SP.lg }}>
+          {items.map((it, i, arr) => (
+            <div key={i} onClick={() => onItem(it.label)} style={{
+              display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md, cursor: 'pointer',
+              borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none',
+            }}>
+              <div style={{ width: 40, height: 40, borderRadius: RD.lg, background: T.p1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={it.icon} size={20} color={T.p6} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{it.label}</div>
+                <div style={{ fontSize: FS.sm, color: T.n7, marginTop: 2 }}>{it.desc}</div>
+              </div>
+              <Icon name="chevron_right" size={20} color={T.n6} />
+            </div>
+          ))}
+        </Card>
+        <Button type="default" size="lg" block onClick={onSignOut} style={{ color: T.error, borderColor: T.error }} icon="logout">Sign out</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 24 · GL-02 User Information
+   ============================================================ */
+function UserInfo({ onBack }) {
+  const fields = [
+    { label: 'Name',         value: 'Rajesh Kumar',         icon: 'person'     },
+    { label: 'Mobile',       value: '+91 98***12345',       icon: 'phone'      },
+    { label: 'Email',        value: 'rajesh.kumar@email.com', icon: 'mail', optional: true },
+    { label: 'Member since', value: 'January 2026',         icon: 'calendar'   },
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="User Information" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          <div style={{ width: 96, height: 96, borderRadius: RD.circle, background: T.p1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md }}>
+            <Icon name="person" size={48} color={T.p6} />
+          </div>
+          <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10 }}>Rajesh Kumar</h2>
+        </div>
+
+        {/* Form-style read-only fields, matching PRD GL-02 layout */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: SP.lg }}>
+          {fields.map((f) => (
+            <div key={f.label}>
+              <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs, fontWeight: FW.med }}>
+                {f.label}
+                {f.optional && <span style={{ color: T.n6, fontWeight: FW.reg, marginLeft: SP.xxs }}>(optional)</span>}
+              </p>
+              <div style={{
+                display: 'flex', alignItems: 'center', height: 52, padding: `0 ${SP.md}px`,
+                background: T.n3, border: `1.5px solid ${T.n4}`, borderRadius: RD.lg,
+                fontSize: FS.base, color: f.value === 'Not set' ? T.n6 : T.n10,
+                fontStyle: f.value === 'Not set' ? 'italic' : 'normal',
+              }}>
+                <span style={{ marginRight: SP.xs, color: T.n7, display: 'flex' }}>
+                  <Icon name={f.icon} size={18} color={T.n7} />
+                </span>
+                <span style={{ flex: 1 }}>{f.value}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p style={{ fontSize: FS.sm, color: T.n6, textAlign: 'center', marginTop: SP.xl }}>
+          All fields are read-only in v1.1 · editing planned for v2.0
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 25 · GL-03 / GL-04 · Text Article (User Agreement / Privacy)
+   ============================================================ */
+function UserAgreement({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="User Agreement" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {AGREEMENT_SECTIONS.map((s, i) => (
+          <div key={i} style={{ marginBottom: SP.xl }}>
+            <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>{s.h}</h3>
+            <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.7 }}>{s.p}</p>
+          </div>
+        ))}
+        <div style={{ height: SP.xl }} />
+        <Button type="primary" size="lg" block onClick={onBack}>Got it</Button>
+      </div>
+    </div>
+  );
+}
+
+function PrivacyPolicy({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Privacy Policy" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {PRIVACY_SECTIONS.map((s, i) => (
+          <div key={i} style={{ marginBottom: SP.xl }}>
+            <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>{s.h}</h3>
+            <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.7 }}>{s.p}</p>
+          </div>
+        ))}
+        <div style={{ height: SP.xl }} />
+        <Button type="primary" size="lg" block onClick={onBack}>Got it</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 26 · GL-05 Contact Us
+   ============================================================ */
+function ContactUs({ onBack, onSend }) {
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Contact Us" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <h2 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>We'd love to hear from you</h2>
+        <p style={{ fontSize: FS.base, color: T.n7, marginBottom: SP.xl, lineHeight: 1.5 }}>Send us your feedback, suggestions, or issues.</p>
+
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Category</label>
+          <div style={{ display: 'flex', gap: SP.xs, flexWrap: 'wrap' }}>
+            {['Feedback', 'Bug Report', 'Feature Request', 'Other'].map((c, i) => (
+              <Tag key={i} color={i === 0 ? T.p7 : T.n8} background={i === 0 ? T.p1 : T.n3} style={{ height: 32, padding: `0 ${SP.md}px`, fontSize: FS.base, cursor: 'pointer' }}>{c}</Tag>
+            ))}
+          </div>
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Subject</label>
+          <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="What's this about?" />
+        </div>
+        <div style={{ marginBottom: SP.lg }}>
+          <label style={{ display: 'block', fontSize: FS.sm, fontWeight: FW.med, color: T.n8, marginBottom: SP.xs }}>Message</label>
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tell us more..." rows={6} style={{
+            width: '100%', padding: SP.md, fontSize: FS.base, color: T.n10, background: T.n1,
+            border: `1.5px solid ${T.n5}`, borderRadius: RD.lg, outline: 'none', resize: 'vertical',
+            fontFamily: 'Inter, sans-serif', lineHeight: 1.5,
+          }} />
+        </div>
+        <div style={{ flex: 1 }} />
+        <Button type="primary" size="lg" block onClick={onSend} disabled={!subject || !message} icon="send">Send message</Button>
+        <p style={{ fontSize: FS.sm, color: T.n7, textAlign: 'center', marginTop: SP.lg }}>Or reach us at <span style={{ color: T.p6, fontWeight: FW.med }}>support@opticard.in</span></p>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 27 · GL-06 Clear Cache
+   ============================================================ */
+function ClearCache({ onBack, onClear }) {
+  const [confirming, setConfirming] = useState(false);
+  const [clearing,   setClearing]   = useState(false);
+
+  const handleClear = () => {
+    setConfirming(false);
+    setClearing(true);
+    setTimeout(() => { setClearing(false); onClear && onClear(); }, 1200);
+  };
+
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Clear Cache" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          <div style={{ width: 96, height: 96, borderRadius: RD.xl, background: T.p1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md }}>
+            {clearing
+              ? <Spinner size={48} color={T.p6} />
+              : <Icon name="delete_sweep" size={48} color={T.p6} />}
+          </div>
+          <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.xs }}>Cache size</p>
+          <h1 style={{ fontSize: FS.d2, fontWeight: FW.bold, color: T.p6, letterSpacing: -1 }}>24.5 MB</h1>
+        </div>
+
+        <Card style={{ marginBottom: SP.xl }}>
+          {[
+            { label: 'Image cache',     value: '14.2 MB' },
+            { label: 'API responses',   value: '8.1 MB'  },
+            { label: 'Other',           value: '2.2 MB'  },
+          ].map((r, i, arr) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: `${SP.sm}px 0`, borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none' }}>
+              <span style={{ fontSize: FS.base, color: T.n8 }}>{r.label}</span>
+              <span style={{ fontSize: FS.base, color: T.n10, fontWeight: FW.med, fontFeatureSettings: '"tnum"' }}>{r.value}</span>
+            </div>
+          ))}
+        </Card>
+
+        <p style={{ fontSize: FS.sm, color: T.n7, marginBottom: SP.lg, lineHeight: 1.5 }}>Clearing cache will free up storage space. Your card data and settings will not be affected.</p>
+        <div style={{ flex: 1 }} />
+        <Button type="default" size="lg" block onClick={() => setConfirming(true)} disabled={clearing} style={{ color: T.error, borderColor: T.error }} icon="delete">
+          {clearing ? 'Clearing…' : 'Clear cache'}
+        </Button>
+      </div>
+
+      {/* Secondary confirmation dialog */}
+      {confirming && (
+        <div style={{ position: 'absolute', inset: 0, background: T.mask, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: SP.lg, zIndex: 100 }}>
+          <div style={{ width: '100%', maxWidth: 360, background: T.n1, borderRadius: RD.modal, padding: SP.xl, boxShadow: SH[4] }}>
+            <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+              <div style={{ width: 56, height: 56, borderRadius: RD.circle, background: T.error + '15', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md }}>
+                <Icon name="delete_sweep" size={28} color={T.error} />
+              </div>
+              <h2 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Clear 24.5 MB of cache?</h2>
+              <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5 }}>This will delete cached card images, avatars, and temporary files. Your account data and rules will not be affected.</p>
+            </div>
+            <div style={{ display: 'flex', gap: SP.sm }}>
+              <Button type="default" size="lg" block onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button type="primary" size="lg" block onClick={handleClear} style={{ background: T.error, borderColor: T.error }}>Clear</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 28 · GL-07 About OptiCard
+   ============================================================ */
+function AboutOptiCard({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="About OptiCard" onBack={onBack} />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xxl }}>
+          <div style={{ width: 80, height: 80, borderRadius: RD.xl, background: `linear-gradient(135deg, ${T.p6} 0%, ${T.p8} 100%)`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md, boxShadow: SH[2] }}>
+            <Icon name="credit_card" size={40} color={T.n1} filled />
+          </div>
+          <h2 style={{ fontSize: FS.h2, fontWeight: FW.bold, color: T.n10 }}>OptiCard India</h2>
+          <p style={{ fontSize: FS.base, color: T.n7, marginTop: SP.xs }}>Version 1.1.0 · build 2026.01.15</p>
+        </div>
+
+        <Card style={{ marginBottom: SP.lg, textAlign: 'center' }}>
+          <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.7 }}>
+            OptiCard helps you maximize credit card rewards by automatically suggesting the best card for every transaction.
+          </p>
+        </Card>
+
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}>What's new</h3>
+        <Card style={{ padding: 0, overflow: 'hidden', marginBottom: SP.lg }}>
+          {[
+            { l: 'Cap warnings',        v: 'Real-time monthly cap tracking' },
+            { l: 'Smart routing',       v: 'Best card for every swipe'      },
+            { l: 'Custom categories',   v: 'Tailor rewards to your life'   },
+            { l: 'Bank-grade security', v: 'AES-256 + TLS 1.3'             },
+          ].map((r, i, arr) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: SP.md, borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none' }}>
+              <span style={{ fontSize: FS.base, color: T.n7 }}>{r.l}</span>
+              <span style={{ fontSize: FS.base, color: T.n10, fontWeight: FW.med, textAlign: 'right' }}>{r.v}</span>
+            </div>
+          ))}
+        </Card>
+
+        <p style={{ fontSize: FS.sm, color: T.n6, textAlign: 'center' }}>© 2026 OptiCard. All rights reserved.</p>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 29 · GL-08 Sign Out Confirmation
+   ============================================================ */
+function SignOutConfirm({ onConfirm, onCancel }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: T.mask, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: SP.lg, zIndex: 100 }}>
+      <div style={{ width: '100%', maxWidth: 360, background: T.n1, borderRadius: RD.modal, padding: SP.xl, boxShadow: SH[4] }}>
+        <div style={{ textAlign: 'center', marginBottom: SP.xl }}>
+          <div style={{ width: 64, height: 64, borderRadius: RD.circle, background: T.p1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.md }}>
+            <Icon name="logout" size={32} color={T.p6} />
+          </div>
+          <h2 style={{ fontSize: FS.xl, fontWeight: FW.semi, color: T.n10, marginBottom: SP.xs }}>Sign out?</h2>
+          <p style={{ fontSize: FS.base, color: T.n8, lineHeight: 1.5 }}>Your data will remain on this device. You can sign back in anytime.</p>
+        </div>
+        <div style={{ display: 'flex', gap: SP.sm }}>
+          <Button type="default" size="lg" block onClick={onCancel}>Cancel</Button>
+          <Button type="primary" size="lg" block onClick={onConfirm} style={{ background: T.error, borderColor: T.error }}>Sign out</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 30 · GL-09 Global Search
+   ============================================================ */
+function GlobalSearchPage({ onBack }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: `${SP.md}px ${SP.lg}px` }}>
+        <Input prefix={<Icon name="search" size={20} color={T.n7} />} placeholder="Search cards, transactions..." />
+      </div>
+      <div style={{ flex: 1, padding: `0 ${SP.lg}px ${SP.lg}px`, overflow: 'auto' }}>
+        <h3 style={{ fontSize: FS.sm, fontWeight: FW.semi, color: T.n7, marginBottom: SP.sm }}>RECENT SEARCHES</h3>
+        <Card style={{ padding: 0, overflow: 'hidden', marginBottom: SP.xl }}>
+          {['HDFC Diners', 'Amazon transaction', 'Fuel offers'].map((s, i, arr) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md, borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none' }}>
+              <Icon name="history" size={20} color={T.n6} />
+              <span style={{ flex: 1, fontSize: FS.base, color: T.n10 }}>{s}</span>
+              <Icon name="north_west" size={16} color={T.n6} />
+            </div>
+          ))}
+        </Card>
+        <h3 style={{ fontSize: FS.sm, fontWeight: FW.semi, color: T.n7, marginBottom: SP.sm }}>QUICK LINKS</h3>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
+          {[
+            { icon: 'add_card',     label: 'Add New Card' },
+            { icon: 'bolt',         label: 'Optimize Transaction' },
+            { icon: 'query_stats',  label: 'View Recap' },
+            { icon: 'settings',     label: 'Settings' },
+          ].map((l, i, arr) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md, borderBottom: i < arr.length - 1 ? `1px solid ${T.n4}` : 'none' }}>
+              <Icon name={l.icon} size={20} color={T.p6} />
+              <span style={{ flex: 1, fontSize: FS.base, fontWeight: FW.med, color: T.n10 }}>{l.label}</span>
+              <Icon name="arrow_forward" size={16} color={T.n6} />
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 31 · GL-10 Notification Center
+   ============================================================ */
+function NotificationCenter({ onBack }) {
+  const items = [
+    { icon: 'emoji_events', title: 'New achievement!', desc: 'You saved ₹2,000 this month', time: '2h ago',  unread: true,  color: T.winning },
+    { icon: 'warning',      title: 'Cap warning',      desc: 'HDFC Infinia dining nearing monthly cap', time: '5h ago', unread: true, color: T.warning },
+    { icon: 'redeem',       title: 'Reward earned',    desc: '₹125 from Amazon transaction',  time: '1d ago',  unread: false, color: T.success },
+    { icon: 'celebration',  title: 'Welcome!',         desc: 'Thanks for joining OptiCard',     time: '3d ago',  unread: false, color: T.info },
+  ];
+  return (
+    <div style={{ height: '100%', background: T.n3, display: 'flex', flexDirection: 'column' }}>
+      <AppBar title="Notifications" onBack={onBack} action={
+        <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.p6, fontSize: FS.sm, fontWeight: FW.med }}>Mark all read</button>
+      } />
+      <div style={{ flex: 1, padding: SP.lg, overflow: 'auto' }}>
+        {items.map((n, i) => (
+          <Card key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: SP.md, marginBottom: SP.sm, opacity: n.unread ? 1 : 0.7 }}>
+            <div style={{ width: 40, height: 40, borderRadius: RD.lg, background: `${n.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name={n.icon} size={20} color={n.color} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: SP.xxs }}>
+                <p style={{ fontSize: FS.base, fontWeight: FW.semi, color: T.n10 }}>{n.title}</p>
+                {n.unread && <div style={{ width: 8, height: 8, borderRadius: '50%', background: T.p6 }} />}
+              </div>
+              <p style={{ fontSize: FS.sm, color: T.n7, lineHeight: 1.5 }}>{n.desc}</p>
+              <p style={{ fontSize: FS.sm, color: T.n6, marginTop: 2 }}>{n.time}</p>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 32 · GL-11 Network Error
+   ============================================================ */
+function NetworkError({ onRetry }) {
+  return (
+    <div style={{ height: '100%', background: T.n1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: SP.xxl }}>
+      <div style={{ width: 120, height: 120, borderRadius: RD.xl, background: T.p1, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: SP.xl }}>
+        <Icon name="cloud_off" size={64} color={T.p6} />
+      </div>
+      <h1 style={{ fontSize: FS.h2, fontWeight: FW.bold, color: T.n10, marginBottom: SP.sm }}>No internet</h1>
+      <p style={{ fontSize: FS.base, color: T.n8, textAlign: 'center', lineHeight: 1.5, marginBottom: SP.xl }}>Please check your connection and try again.</p>
+      <Button type="primary" size="lg" onClick={onRetry} icon="refresh">Retry</Button>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE 33 · GL-12 Loading Skeleton
+   ============================================================ */
+function LoadingSkeleton() {
+  const Sk = ({ w, h = 16, r = 4, style = {} }) => (
+    <div style={{ width: w, height: h, background: `linear-gradient(90deg, ${T.n3} 25%, ${T.n4} 50%, ${T.n3} 75%)`, backgroundSize: '200% 100%', borderRadius: r, animation: 'shimmer 1.5s infinite', ...style }} />
+  );
+  return (
+    <div style={{ height: '100%', background: T.n3, position: 'relative' }}>
+      <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
+      <div style={{ background: `linear-gradient(180deg, ${T.p6} 0%, ${T.p7} 100%)`, padding: `${SP.lg}px ${SP.lg}px ${SP.xl}px` }}>
+        <Sk w={140} h={12} style={{ marginBottom: SP.xs, opacity: 0.7 }} />
+        <Sk w={180} h={24} style={{ opacity: 0.85 }} />
+      </div>
+      <div style={{ padding: SP.lg }}>
+        <Card style={{ padding: SP.xl, marginBottom: SP.lg }}>
+          <Sk w="60%" h={12} style={{ marginBottom: SP.sm }} />
+          <Sk w="50%" h={36} r={6} style={{ marginBottom: SP.sm }} />
+          <Sk w="40%" h={12} />
+        </Card>
+        <h3 style={{ fontSize: FS.lg, fontWeight: FW.semi, color: T.n10, marginBottom: SP.sm }}><Sk w={100} h={20} /></h3>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
+          {[1,2,3].map(i => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: SP.md, padding: SP.md, borderBottom: i < 3 ? `1px solid ${T.n4}` : 'none' }}>
+              <Sk w={40} h={40} r={8} />
+              <div style={{ flex: 1 }}>
+                <Sk w="60%" h={14} style={{ marginBottom: 6 }} />
+                <Sk w="40%" h={12} />
+              </div>
+              <Sk w={60} h={14} />
+            </div>
+          ))}
+        </Card>
+      </div>
+      <BottomNav currentTab="home" onTabChange={() => {}} />
+    </div>
+  );
+}
+
+/* ============================================================
+   STATE MACHINE
+   ============================================================ */
+const FLOW = {
+  splash:           { name: 'AU-01 Splash',              component: SplashScreen         },
+  login:            { name: 'AU-02 Login',               component: LoginPage            },
+  otp:              { name: 'AU-03 OTP',                 component: OTPPage              },
+  rewardPreference: { name: 'OP-08 Reward Preference',   component: RewardPreferencePage },
+  permSMS:          { name: 'PE-01 SMS Permission',      component: PermissionSMS        },
+  permMulti:        { name: 'PE-02 Multi Permission',    component: PermissionMulti      },
+  dataSecurity:     { name: 'PE-03 Data Security',       component: DataSecurity         },
+  home:             { name: 'HM-01 Home',                component: HomeDashboard        },
+  homeEmpty:        { name: 'HM-01b Home (No Cards)',    component: HomeEmpty            },
+  monthlyReview:    { name: 'HM-02 Monthly Review',      component: MonthlyReview        },
+  history:          { name: 'HM-03 Activity',            component: TransactionHistory   },
+  cardSearch:       { name: 'WL-03 Card Search',         component: CardSearch           },
+  cardForm:         { name: 'WL-04 Card Form',           component: CardForm             },
+  customCard:       { name: 'WL-10 Custom Card',         component: CustomCardForm       },
+  cardDetail:       { name: 'WL-02 Card Detail',         component: CardDetail           },
+  wallet:           { name: 'WL-01 Wallet',              component: WalletPage           },
+  statementDate:    { name: 'WL-05 Statement Date',      component: StatementDateSetting },
+  cardEdit:         { name: 'WL-06 Card Edit',           component: CardEdit             },
+  rulesList:        { name: 'WL-07 Rules List',          component: RulesList            },
+  ruleEdit:         { name: 'WL-08 Rule Edit',           component: RuleEdit             },
+  sortMgmt:         { name: 'WL-09 Card Priority',       component: SortManagement       },
+  optimize:         { name: 'OP-01 Optimize',            component: OptimizePage         },
+  categoryDetail:   { name: 'OP-02 Category Detail',     component: CategoryDetailSheet  },
+  customCategory:   { name: 'OP-06 Custom Category',     component: CustomCategory       },
+  categoryMgmt:     { name: 'OP-07 Manage Categories',   component: CategoryManagement   },
+  amount:           { name: 'OP-03 Amount',              component: AmountInput          },
+  result:           { name: 'OP-04 Result',              component: OptimizeResult       },
+  confirm:          { name: 'OP-05 Confirm',             component: ConfirmSpend         },
+  settings:         { name: 'GL-01 Settings',            component: SettingsHome         },
+  userInfo:         { name: 'GL-02 User Info',           component: UserInfo             },
+  userAgreement:    { name: 'GL-03 User Agreement',      component: UserAgreement        },
+  privacy:          { name: 'GL-04 Privacy Policy',      component: PrivacyPolicy        },
+  contact:          { name: 'GL-05 Contact Us',          component: ContactUs            },
+  clearCache:       { name: 'GL-06 Clear Cache',         component: ClearCache           },
+  about:            { name: 'GL-07 About',               component: AboutOptiCard        },
+  signOut:          { name: 'GL-08 Sign Out',            component: SignOutConfirm       },
+  search:           { name: 'GL-09 Global Search',       component: GlobalSearchPage     },
+  notif:            { name: 'GL-10 Notifications',       component: NotificationCenter   },
+  netError:         { name: 'GL-11 Network Error',       component: NetworkError         },
+  skeleton:         { name: 'GL-12 Loading Skeleton',    component: LoadingSkeleton      },
+};
+
+const AGREEMENT_SECTIONS = [
+  { h: '1. Acceptance of Terms', p: 'By using OptiCard, you agree to the following terms and conditions. OptiCard is a credit card optimization tool designed to help you maximize your rewards and savings.' },
+  { h: '2. Service Usage',        p: 'You agree to use OptiCard only for lawful purposes and in accordance with these terms. Do not misuse the service by interfering with it or trying to access it using a method other than the interface we provide.' },
+  { h: '3. Data Privacy',         p: 'We respect your privacy and handle your data according to our Privacy Policy. All card data is stored locally on your device and never sold to third parties.' },
+  { h: '4. Accuracy',              p: 'While we strive for accuracy, reward calculations may vary based on bank policies. Always verify with your bank statement for the final amount.' },
+  { h: '5. Changes',              p: 'We may update these terms from time to time. We will notify you of significant changes through the app.' },
+];
+
+const PRIVACY_SECTIONS = [
+  { h: 'Data Collection',  p: 'We collect transaction data to optimize your credit card usage. All data is processed locally on your device by default.' },
+  { h: 'Data Security',    p: 'Your data is encrypted using bank-grade AES-256 encryption. In transit: TLS 1.3. At rest: encrypted with your device key.' },
+  { h: 'No Data Selling',  p: 'We never sell or share your personal or financial data with third parties. No affiliates, no marketing brokers — period.' },
+  { h: 'Your Rights',      p: 'You can export, delete, or revoke your data at any time from Settings. You may also delete your account permanently from the app.' },
+  { h: 'Permissions',      p: 'SMS (auto-fill OTP) · Phone (verify account) · Device (identify device) · Camera (V1.x OCR) · Apps (V2.0 scenarios) · Personal info (name + email).' },
+];
+
+function App() {
+  const [step, setStep] = useState('splash');
+  const [phone] = useState('9876543210');
+  const [card] = useState({ name: 'HDFC Infinia', bank: 'HDFC', color: '#004C8C' });
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [amount, setAmount] = useState('4500');
+
+  const go = (s) => setStep(s);
+  const goHome = (tab) => {
+    if (tab === 'optimize') go('optimize');
+    else if (tab === 'wallet') go('wallet');
+    else go('home');
+  };
+
+  // Navigation maps: define the "next" and "back" destination for every step.
+  // Pages that need a different destination can still override via the custom block below.
+  const NEXT_STEP = {
+    splash:            'login',
+    login:             'otp',
+    otp:               'rewardPreference',
+    rewardPreference:  'permMulti',
+    permSMS:           'permMulti',
+    permMulti:         'dataSecurity',
+    dataSecurity:      'home',
+  };
+  const BACK_STEP = {
+    rewardPreference: 'otp',
+    cardDetail:    'wallet',
+    cardEdit:      'cardDetail',
+    statementDate: 'cardDetail',
+    sortMgmt:      'wallet',
+    rulesList:     'cardDetail',
+    cardSearch:    'wallet',
+    cardForm:      'cardSearch',
+    customCard:    'cardSearch',
+    otp:           'login',
+    userInfo:      'settings',
+    userAgreement: 'settings',
+    privacy:       'settings',
+    contact:       'settings',
+    clearCache:    'settings',
+    about:         'settings',
+    history:       'home',
+    signOut:       'settings',
+    // Optimize funnel: back goes one step backward
+    amount:        'optimize',
+    result:        'amount',
+    confirm:       'result',
+  };
+  // After-save destination for "Save" buttons (CardForm, CardEdit, StatementDate, etc.)
+  const SAVE_STEP = {
+    cardForm:         'wallet',
+    cardEdit:         'cardDetail',
+    statementDate:    'cardDetail',
+    customCategory:   'categoryMgmt',
+    customCard:       'wallet',
+    ruleEdit:         'rulesList',
+  };
+  const DELETE_STEP = {
+    cardEdit:  'cardDetail',
+    ruleEdit:  'rulesList',
+    signOut:   'login',
+  };
+
+  const goNext = () => go(NEXT_STEP[step] || 'home');
+  const goBack = () => go(BACK_STEP[step] || 'home');
+  const goSave = () => go(SAVE_STEP[step] || 'wallet');
+  const goDelete = () => go(DELETE_STEP[step] || 'home');
+
+  const renderStep = () => {
+    const common = {
+      onNext:        goNext,
+      onBack:        goBack,
+      onSkip:        () => go('home'),
+      onAddCard:     () => go('cardSearch'),
+      onOpenRecap:   () => go('monthlyReview'),
+      onSelect:      () => go('cardForm'),
+      onSave:        goSave,
+      onTabChange:   goHome,
+      onSelectCategory: (c) => { setCategory(c); go('amount'); },
+      onCalculate:   (a) => { setAmount(a); go('result'); },
+      onConfirm:     () => go('confirm'),
+      onDone:        () => go('home'),
+      onEdit:        () => go('cardEdit'),
+      onAddRule:     () => go('ruleEdit'),
+      onEditRule:    () => go('ruleEdit'),
+      onViewRules:   () => go('rulesList'),
+      onViewAll:     () => go('history'),
+      onItem: (l) => {
+        if      (l === 'User Information') go('userInfo');
+        else if (l === 'User Agreement')   go('userAgreement');
+        else if (l === 'Privacy Policy')   go('privacy');
+        else if (l === 'Contact Us')       go('contact');
+        else if (l === 'Clear Cache')      go('clearCache');
+        else if (l === 'About OptiCard')   go('about');
+      },
+      onSignOut:      () => go('signOut'),
+      onSend:         () => go('settings'),
+      onClear:        () => go('settings'),
+      onRetry:        () => go('home'),
+      onOptimize:     () => go('optimize'),
+      onDelete:       goDelete,
+      onCancel:       () => go('settings'),
+      onChangeMonth:  () => {
+        // Toggle a small visual hint by stepping out and back; demonstrates month navigation
+        const months = ['Jan 2026', 'Dec 2025', 'Nov 2025', 'Oct 2025'];
+        const i = months.indexOf('Jan 2026');
+        go('monthlyReview');
+        alert('Switched to ' + months[(i + 1) % months.length]);
+      },
+      onViewDetail:   () => go('cardDetail'),
+      onOpenSearch:   () => go('search'),
+      onOpenNotif:    () => go('notif'),
+      onOpenSettings: () => go('settings'),
+      onAddCardEmpty: () => go('cardSearch'),
+      onAddCustom:    () => go('customCard'),
+      onViewActivity: () => go('history'),
+      card, category, amount, phone,
+    };
+
+    // Pages with custom prop wiring (overrides / extra handlers not in common)
+    if (step === 'userAgreement')    return <UserAgreement onBack={() => go('settings')} />;
+    if (step === 'privacy')          return <PrivacyPolicy onBack={() => go('settings')} />;
+    if (step === 'ruleEdit')         return <RuleEdit rule={{ cat: 'Dining' }} onBack={() => go('rulesList')} onSave={() => go('rulesList')} onDelete={() => go('rulesList')} />;
+    // CategoryDetailSheet is a bottom-sheet overlay rendered on top of Optimize
+    if (step === 'categoryDetail')   return <CategoryDetailSheet category={category} onClose={() => go('optimize')} onSelect={() => go('amount')} onCustomize={() => go('customCategory')} />;
+    if (step === 'customCategory')   return <CustomCategory onSave={() => go('categoryMgmt')} onBack={() => go('categoryDetail')} />;
+    if (step === 'categoryMgmt')     return <CategoryManagement onBack={() => go('optimize')} onAdd={() => go('customCategory')} onEdit={() => go('customCategory')} onToggle={() => {}} />;
+    // SignOutConfirm has destructive primary action — go to login (re-auth flow)
+    if (step === 'signOut')          return <SignOutConfirm onConfirm={() => go('login')} onCancel={() => go('settings')} />;
+    // Network error retry — go back to home (safest default for the prototype)
+    if (step === 'netError')         return <NetworkError onRetry={() => go('home')} />;
+    const Cmp = FLOW[step].component;
+    return <Cmp {...common} />;
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: SP.lg }}>
+      <AndroidFrame>{renderStep()}</AndroidFrame>
+      <div style={{ display: 'flex', alignItems: 'center', gap: SP.sm, color: T.n8, fontSize: FS.base }}>
+        <Icon name="swipe_right" size={18} color={T.p6} />
+        <span>Tap any button in the phone to advance the flow</span>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: SP.xs, maxWidth: 800, justifyContent: 'center' }}>
+        {Object.entries(FLOW).map(([key, val]) => (
+          <button key={key} onClick={() => go(key)} style={{
+            padding: `6px ${SP.sm}px`, borderRadius: RD.xs,
+            background: step === key ? T.p6 : T.n1,
+            color: step === key ? T.n1 : T.n8,
+            border: `1px solid ${step === key ? T.p6 : T.n5}`,
+            fontSize: FS.sm, fontWeight: FW.med, cursor: 'pointer', fontFamily: 'Inter, sans-serif',
+          }}>{val.name}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+Product Type,Primary (Hex),Secondary (Hex),CTA (Hex),Background (Hex),Text (Hex),Notes
+SaaS,#2563EB,#3B82F6,#F97316,#F8FAFC,#1E293B,Professional blue palette with orange CTA
+E-commerce,#10B981,#34D399,#EF4444,#FFFFFF,#111827,Green for trust red for urgency
+Fintech,#1E40AF,#3B82F6,#059669,#F1F5F9,#0F172A,Conservative blue with green accents
+Healthcare,#0EA5E9,#38BDF8,#EF4444,#F0F9FF,#0C4A6E,Clean blue with red for alerts
+Education,#7C3AED,#A78BFA,#F59E0B,#FAFAFA,#1F2937,Purple for creativity orange for action
+Social Media,#E11D48,#FB7185,#3B82F6,#FFFFFF,#0F172A,Pink/red primary with blue accents
+Travel,#0D9488,#2DD4BF,#F97316,#F0FDFA,#134E4A,Teal for nature orange for booking
+Food Delivery,#EF4444,#F87171,#22C55E,#FEF2F2,#7F1D1D,Red for appetite green for confirm
+Real Estate,#1D4ED8,#3B82F6,#F59E0B,#F8FAFC,#1E293B,Blue for trust orange for highlights
+Crypto,#F59E0B,#FBBF24,#8B5CF6,#0F172A,#F8FAFC,Gold/yellow with purple on dark
+Gaming,#8B5CF6,#A78BFA,#EF4444,#1E1B4B,#E2E8F0,Purple dominant with red accents
+Portfolio,#18181B,#71717A,#3B82F6,#FAFAFA,#09090B,Monochrome with blue accent
+Dashboard,#0F172A,#334155,#22C55E,#1E293B,#F1F5F9,Dark theme with green success
+News,#DC2626,#EF4444,#2563EB,#FFFFFF,#111827,Red for breaking blue for links
+Music,#1DB954,#1ED760,#535353,#191414,#FFFFFF,Spotify-inspired green on black
+Video Streaming,#E50914,#FF5722,#FFFFFF,#141414,#FFFFFF,Netflix-inspired red on black
+Fitness,#EF4444,#F87171,#22C55E,#FAFAFA,#111827,Red for energy green for progress
+Dating,#E11D48,#FB7185,#EC4899,#FDF2F8,#881337,Romantic pink/red palette
+Banking,#1E3A8A,#2563EB,#059669,#F8FAFC,#0F172A,Trustworthy dark blue
+Insurance,#0369A1,#0EA5E9,#F59E0B,#F0F9FF,#0C4A6E,Professional cyan blue

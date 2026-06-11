@@ -1,0 +1,16 @@
+Product Type,Keywords,Primary Style Recommendation,Secondary Styles,Landing Page Pattern,Dashboard Style (if applicable),Color Palette Focus
+SaaS Dashboard,"saas,dashboard,admin,analytics,metrics",Minimalism,Flat Design,Hero + Features + Pricing,Card-based Layout,Professional Blue
+E-commerce Platform,"ecommerce,shop,store,retail,cart",Flat Design,Minimalism,Hero + Categories + Featured Products,Product Grid,Trust Green
+Mobile App,"mobile,app,ios,android,phone",Material Design,Flat Design,Onboarding + Features,Tab Navigation,Brand Primary
+Landing Page,"landing,marketing,conversion,lead",Minimalism,Glassmorphism,Hero + Benefits + CTA,N/A,High Contrast
+Portfolio,"portfolio,showcase,creative,artist",Brutalism,Minimalism,Hero + Projects + Contact,N/A,Monochrome
+Blog/Content,"blog,content,article,reading",Minimalism,Flat Design,Featured + Categories + Recent,Content-focused,Readable
+Social Platform,"social,network,community,feed",Material Design,Flat Design,Feed + Stories + Interactions,Infinite Scroll,Brand Colors
+Fintech App,"fintech,finance,banking,payment",Minimalism,Flat Design,Trust + Security + Features,Data Visualization,Conservative Blue
+Healthcare,"healthcare,medical,wellness,health",Flat Design,Minimalism,Trust + Services + Booking,Appointment System,Clean Blue
+Education Platform,"education,learning,course,training",Flat Design,Material Design,Courses + Progress + Community,Learning Dashboard,Engaging Purple
+Travel Booking,"travel,booking,trip,vacation",Minimalism,Flat Design,Search + Destinations + Deals,Booking Flow,Inspiring Teal
+Food Delivery,"food,delivery,restaurant,order",Flat Design,Minimalism,Search + Restaurants + Cart,Order Tracking,Appetite Red
+Crypto/Trading,"crypto,trading,exchange,web3",Dark Mode,Minimalism,Markets + Trade + Portfolio,Real-time Charts,Dark Theme
+Gaming Platform,"gaming,game,entertainment,play",Dark Mode,Brutalism,Featured + Library + Community,Game Dashboard,Immersive Dark
+Real Estate,"realestate,property,home,listing",Minimalism,Flat Design,Search + Listings + Details,Property Grid,Trust Blue
